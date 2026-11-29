@@ -461,7 +461,7 @@
             port="995"
             starttls="false" />
         <oauth
-            askAccount="true"
+            askAccount="false"
             authorizationEndpoint="https://api.fastmail.com/oauth/authorize"
             clientId="353941ae"
             enabled="true"
