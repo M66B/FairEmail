@@ -3838,13 +3838,24 @@ public class HtmlHelper {
                                 if (ssb.length() == 0 || ssb.charAt(ssb.length() - 1) != '\n')
                                     ssb.append("\n");
 
+                                int quoteEnd = ssb.length();
+                                Element lastParagraph = element.children().last();
+                                if (element.nextElementSibling() != null &&
+                                        lastParagraph != null &&
+                                        "true".equals(lastParagraph.attr("x-paragraph")) &&
+                                        !TextUtils.isEmpty(lastParagraph.text().replace('\u00a0', ' ').trim()) &&
+                                        quoteEnd - start >= 2 &&
+                                        ssb.charAt(quoteEnd - 1) == '\n' &&
+                                        ssb.charAt(quoteEnd - 2) == '\n')
+                                    quoteEnd--;
+
                                 if (hasBorder(element)) {
                                     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P)
-                                        setSpan(ssb, new QuoteSpan(colorBlockquote), start, ssb.length(), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+                                        setSpan(ssb, new QuoteSpan(colorBlockquote), start, quoteEnd, Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
                                     else
-                                        setSpan(ssb, new QuoteSpan(colorBlockquote, quoteStripe, quoteGap), start, ssb.length(), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+                                        setSpan(ssb, new QuoteSpan(colorBlockquote, quoteStripe, quoteGap), start, quoteEnd, Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
                                 } else
-                                    setSpan(ssb, new IndentSpan(intentSize), start, ssb.length(), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+                                    setSpan(ssb, new IndentSpan(intentSize), start, quoteEnd, Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
                                 break;
                             case "br":
                                 ssb.append('\n');
