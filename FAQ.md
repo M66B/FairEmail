@@ -635,7 +635,8 @@ Sometimes the right host name is in the error message.
 
 You should try to fix this by contacting your provider or by getting a valid security certificate
 because invalid security certificates are insecure and allow [man-in-the-middle attacks](https://en.wikipedia.org/wiki/Man-in-the-middle_attack).
-If money is an obstacle, you can get free security certificates from [Let’s Encrypt](https://letsencrypt.org).
+
+You could disable the option '*Check host name against server certificates*' on the connection settings tab page to temporarily workaround the issue.
 
 The quick, but unsafe solution (not advised), is to enable *Insecure connections* in the advanced identity settings
 (navigation menu, tap *Settings*, tap *Manual setup*, tap *Identities*, tap the identity, tap *Advanced*).
