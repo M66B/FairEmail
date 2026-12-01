@@ -36,7 +36,13 @@ For support you can use [the contact form](https://contact.faircode.eu/?product=
 
 ### Next version (Work in progress)
 
-### 1.2342 2026-11-26
+### 1.2343 2026-12-01 *
+
+* Fixed a regression
+* Small improvements and minor bug fixes
+* Updated [Public Suffix List](https://github.com/publicsuffix/list)
+
+### 1.2342 2026-11-26 *
 
 * Fixed S/MIME encrypt-only
 * Fixed searching for Xiaomi HyperOS 4

@@ -1143,7 +1143,7 @@ public class ApplicationEx extends Application
         if (version < 2338)
             editor.remove("show_changelog").remove("third_party_notified");
 
-        if (version < 2341)
+        if (version < 2343)
             editor.putInt("viewport_height", 0);
 
         if (version < BuildConfig.VERSION_CODE)
