@@ -315,8 +315,8 @@
     <provider
         name="Yahoo"
         appPassword="true"
-        description="Yahoo/AT&amp;T"
-        domain="yahoo\\..*,ymail\\.com"
+        description="Yahoo/AT&amp;T/Cox"
+        domain="yahoo\\..*,ymail\\.com,cox\\.net"
         enabled="false"
         id="yahoo"
         link="https://github.com/M66B/FairEmail/blob/master/FAQ.md#user-content-faq88"
@@ -350,8 +350,8 @@
     <provider
         name="Yahoo"
         appPassword="true"
-        description="Yahoo/AT&amp;T"
-        domain="yahoo\\..*,ymail\\.com"
+        description="Yahoo/AT&amp;T/Cox"
+        domain="yahoo\\..*,ymail\\.com,cox\\.net"
         id="yahoo2"
         link="https://github.com/M66B/FairEmail/blob/master/FAQ.md#user-content-faq88"
         noop="true"
@@ -2034,19 +2034,6 @@
             starttls="false" />
         <smtp
             host="mx.gelsennet.de"
-            port="465"
-            starttls="false" />
-    </provider>
-    <provider
-        name="Cox"
-        domain="cox\\.net"
-        link="https://www.cox.com/residential/support/imap-server-settings.html">
-        <imap
-            host="imap.cox.net"
-            port="993"
-            starttls="false" />
-        <smtp
-            host="smtp.cox.net"
             port="465"
             starttls="false" />
     </provider>
