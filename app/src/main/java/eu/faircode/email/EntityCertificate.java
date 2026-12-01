@@ -306,23 +306,38 @@ public class EntityCertificate {
         List<String> result = new ArrayList<>();
 
         Collection<List<?>> altNames = certificate.getSubjectAlternativeNames();
-        if (altNames == null)
-            return result;
+        boolean hasDnsName = false;
+        if (altNames != null)
+            for (List altName : altNames)
+                try {
+                    if (altName.get(0).equals(GeneralName.dNSName)) {
+                        hasDnsName = true;
+                        if (altName.get(1) instanceof String)
+                            result.add((String) altName.get(1));
+                    } else if (altName.get(0).equals(GeneralName.iPAddress))
+                        if (altName.get(1) instanceof String)
+                            result.add((String) altName.get(1));
+                        else {
+                            Object val = altName.get(1);
+                            Log.e("GeneralName.iPAddress type=" + (val == null ? null : val.getClass()));
+                        }
+                } catch (Throwable ex) {
+                    Log.e(ex);
+                }
 
-        for (List altName : altNames)
+        // Legacy certificates may identify the server by CN instead of a DNS SAN.
+        if (!hasDnsName)
             try {
-                if (altName.get(0).equals(GeneralName.dNSName)) {
-                    if (altName.get(1) instanceof String)
-                        result.add((String) altName.get(1));
-                } else if (altName.get(0).equals(GeneralName.iPAddress))
-                    if (altName.get(1) instanceof String)
-                        result.add((String) altName.get(1));
-                    else {
-                        Object val = altName.get(1);
-                        Log.e("GeneralName.iPAddress type=" + (val == null ? null : val.getClass()));
-                    }
-            } catch (Throwable ex) {
-                Log.e(ex);
+                X500Name subject = new JcaX509CertificateHolder(certificate).getSubject();
+                if (subject != null)
+                    for (RDN rdn : subject.getRDNs(BCStyle.CN))
+                        for (AttributeTypeAndValue tv : rdn.getTypesAndValues()) {
+                            String name = tv.getValue().toString();
+                            if (!TextUtils.isEmpty(name))
+                                result.add(name);
+                        }
+            } catch (CertificateException ex) {
+                Log.w(ex);
             }
 
         return result;
