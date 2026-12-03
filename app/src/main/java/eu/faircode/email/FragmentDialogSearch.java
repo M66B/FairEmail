@@ -164,7 +164,7 @@ public class FragmentDialogSearch extends FragmentDialogBase {
             }
         });
 
-        final FrameLayout overlayRoot = dview.findViewById(R.id.searchOverlayRoot);
+        final SearchOverlayLayout overlayRoot = dview.findViewById(R.id.searchOverlayRoot);
         final ScrollView scrollSearch = dview.findViewById(R.id.scrollSearch);
         final RecyclerView rvSuggestions = dview.findViewById(R.id.rvSuggestions);
         final SearchSuggestionAdapter suggestionsAdapter = new SearchSuggestionAdapter(context);
@@ -179,6 +179,13 @@ public class FragmentDialogSearch extends FragmentDialogBase {
         rvSuggestions.setNestedScrollingEnabled(false);
         rvSuggestions.setFocusable(false);
         rvSuggestions.setFocusableInTouchMode(false);
+
+        overlayRoot.setOutsideTouchHandler(etQuery, rvSuggestions, () -> {
+            suggestionGeneration.incrementAndGet();
+            if (pendingSuggestionQuery != null)
+                suggestionHandler.removeCallbacks(pendingSuggestionQuery);
+            rvSuggestions.setVisibility(View.GONE);
+        });
 
         final Runnable positionSuggestions = () -> {
             if (suggestionsAdapter.getItemCount() == 0)
