@@ -787,7 +787,7 @@ public class HtmlHelper {
                                 }
 
                                 if (bg == null) {
-                                    if (color != null && view)
+                                    if (color != null && view && hasLetterOrDigit(element.text()))
                                         color = adjustColor(dark, textColorPrimary, color);
                                 } else if (bg == Color.TRANSPARENT) {
                                     // Background color was suppressed because "no color"
@@ -2266,6 +2266,41 @@ public class HtmlHelper {
             return String.format("#%06X", rgb);
         else
             return String.format("#%06X%02X", rgb, alpha);
+    }
+
+    private static boolean hasLetterOrDigit(String text) {
+        for (int i = 0; i < text.length(); ) {
+            int codepoint = text.codePointAt(i);
+            int next = i + Character.charCount(codepoint);
+
+            // Keycap emoji begin with a digit, e.g. 1 + variation selector + keycap.
+            if (Character.isDigit(codepoint)) {
+                int afterDigit = next;
+                if (afterDigit < text.length() && text.charAt(afterDigit) == '\uFE0F')
+                    afterDigit++;
+                if (afterDigit < text.length() && text.charAt(afterDigit) == '\u20E3') {
+                    i = afterDigit + 1;
+                    continue;
+                }
+            }
+
+            // The information symbol is a Unicode letter, but is used as an icon.
+            if (codepoint == 0x2139) {
+                i = next;
+                continue;
+            }
+
+            // A variation selector marks the preceding character for emoji display.
+            if (next < text.length() && text.charAt(next) == '\uFE0F') {
+                i = next + 1;
+                continue;
+            }
+
+            if (Character.isLetterOrDigit(codepoint))
+                return true;
+            i = next;
+        }
+        return false;
     }
 
     private static Integer adjustColor(boolean dark, int textColorPrimary, Integer color) {
