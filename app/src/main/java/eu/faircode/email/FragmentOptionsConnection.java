@@ -115,6 +115,7 @@ public class FragmentOptionsConnection extends FragmentBase implements SharedPre
     private SwitchCompat swHttpRedirect;
     private SwitchCompat swBouncyCastle;
     private SwitchCompat swFipsMode;
+    private SwitchCompat swPQOnly;
     private ImageButton ibBouncyCastle;
     private Button btnLocalNetwork;
     private Button btnManage;
@@ -144,7 +145,7 @@ public class FragmentOptionsConnection extends FragmentBase implements SharedPre
             "tcp_keep_alive",
             "ssl_update", "ssl_harden", "ssl_harden_strict", "cert_strict", "cert_transparency", "check_names",
             "open_safe", "http_redirect",
-            "bouncy_castle", "bc_fips"
+            "bouncy_castle", "bc_fips", "bc_pq_only"
     ));
 
     @Override
@@ -190,6 +191,7 @@ public class FragmentOptionsConnection extends FragmentBase implements SharedPre
         swHttpRedirect = view.findViewById(R.id.swHttpRedirect);
         swBouncyCastle = view.findViewById(R.id.swBouncyCastle);
         swFipsMode = view.findViewById(R.id.swFipsMode);
+        swPQOnly = view.findViewById(R.id.swPQOnly);
         ibBouncyCastle = view.findViewById(R.id.ibBouncyCastle);
         btnLocalNetwork = view.findViewById(R.id.btnLocalNetwork);
         btnManage = view.findViewById(R.id.btnManage);
@@ -496,6 +498,7 @@ public class FragmentOptionsConnection extends FragmentBase implements SharedPre
             public void onCheckedChanged(CompoundButton compoundButton, boolean checked) {
                 prefs.edit().putBoolean("bouncy_castle", checked).apply();
                 swFipsMode.setEnabled(checked);
+                swPQOnly.setEnabled(swBouncyCastle.isChecked() && !swFipsMode.isChecked());
             }
         });
 
@@ -503,6 +506,15 @@ public class FragmentOptionsConnection extends FragmentBase implements SharedPre
             @Override
             public void onCheckedChanged(CompoundButton compoundButton, boolean checked) {
                 prefs.edit().putBoolean("bc_fips", checked).apply();
+                swPQOnly.setEnabled(swBouncyCastle.isChecked() && !swFipsMode.isChecked());
+            }
+        });
+
+        swPQOnly.setVisibility(Helper.isPlayStoreInstall() ? View.GONE : View.VISIBLE);
+        swPQOnly.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton compoundButton, boolean checked) {
+                prefs.edit().putBoolean("bc_pq_only", checked).apply();
             }
         });
 
@@ -610,6 +622,7 @@ public class FragmentOptionsConnection extends FragmentBase implements SharedPre
                         boolean check_names = prefs.getBoolean("check_names", !BuildConfig.PLAY_STORE_RELEASE);
                         boolean bc = prefs.getBoolean("bouncy_castle", false);
                         boolean fips = prefs.getBoolean("bc_fips", false);
+                        boolean pqonly = prefs.getBoolean("bc_pq_only", false);
 
                         StringBuilder sb = new StringBuilder();
                         sb.append("Host: ").append(host).append('\n');
@@ -620,7 +633,7 @@ public class FragmentOptionsConnection extends FragmentBase implements SharedPre
                         SSLSocketFactory sslFactory = new EmailService.SSLSocketFactoryService(
                                 context, host, port, insecure, dane,
                                 ssl_harden, ssl_harden_strict, cert_strict, cert_transparency, check_names,
-                                bc, fips, null, null, null);
+                                bc, fips, pqonly, null, null, null);
                         SocketFactory factory = (!"ssl".equals(encryption)
                                 ? SocketFactory.getDefault() : sslFactory);
                         try (Socket socket = factory.createSocket()) {
@@ -849,6 +862,8 @@ public class FragmentOptionsConnection extends FragmentBase implements SharedPre
             swBouncyCastle.setChecked(prefs.getBoolean("bouncy_castle", false));
             swFipsMode.setChecked(prefs.getBoolean("bc_fips", false));
             swFipsMode.setEnabled(swBouncyCastle.isChecked());
+            swPQOnly.setChecked(prefs.getBoolean("bc_pq_only", false));
+            swPQOnly.setEnabled(swBouncyCastle.isChecked() && !swFipsMode.isChecked());
         } catch (Throwable ex) {
             Log.e(ex);
         }

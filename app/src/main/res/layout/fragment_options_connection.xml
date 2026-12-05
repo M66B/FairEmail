@@ -709,6 +709,18 @@
                     app:layout_constraintTop_toBottomOf="@id/swBouncyCastle"
                     app:switchPadding="12dp" />
 
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/swPQOnly"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/title_advanced_pq_only"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/swFipsMode"
+                    app:switchPadding="12dp" />
+
                 <ImageButton
                     android:id="@+id/ibBouncyCastle"
                     android:layout_width="wrap_content"
@@ -718,7 +730,7 @@
                     android:contentDescription="@string/title_info"
                     android:tooltipText="@string/title_info"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/swFipsMode"
+                    app:layout_constraintTop_toBottomOf="@id/swPQOnly"
                     app:srcCompat="@drawable/twotone_info_24" />
 
                 <Button

@@ -47,6 +47,8 @@ import com.sun.mail.util.MailConnectException;
 import com.sun.mail.util.SocketConnectException;
 import com.sun.mail.util.TraceOutputStream;
 
+import org.bouncycastle.jsse.BCSSLParameters;
+import org.bouncycastle.jsse.BCSSLSocket;
 import org.bouncycastle.jsse.provider.BouncyCastleJsseProvider;
 
 import java.io.ByteArrayOutputStream;
@@ -159,6 +161,24 @@ public class EmailService implements AutoCloseable {
     private static final List<String> SSL_PROTOCOL_BLACKLIST_STRICT = Collections.unmodifiableList(Arrays.asList(
             "SSLv2", "SSLv3", "TLSv1", "TLSv1.1", "TLSv1.2"
     ));
+
+    private static final String[] SSL_PQ_HYBRID_GROUPS = {
+            "X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024"
+    };
+
+    private static final String[] SSL_PQ_EARLY_KEY_SHARES = {
+            "X25519MLKEM768"
+    };
+
+    private static final String[] SSL_PQ_SIGNATURE_SCHEMES = {
+            "mldsa65", "mldsa44", "mldsa87",
+            "slhdsa_sha2_128s", "slhdsa_sha2_128f",
+            "slhdsa_sha2_192s", "slhdsa_sha2_192f",
+            "slhdsa_sha2_256s", "slhdsa_sha2_256f",
+            "slhdsa_shake_128s", "slhdsa_shake_128f",
+            "slhdsa_shake_192s", "slhdsa_shake_192f",
+            "slhdsa_shake_256s", "slhdsa_shake_256f"
+    };
 
     // https://developer.android.com/reference/javax/net/ssl/SSLSocket.html#cipher-suites
     private static final Pattern SSL_CIPHER_BLACKLIST =
@@ -494,12 +514,13 @@ public class EmailService implements AutoCloseable {
 
             boolean bc = prefs.getBoolean("bouncy_castle", false);
             boolean fips = prefs.getBoolean("bc_fips", false);
+            boolean pqonly = prefs.getBoolean("bc_pq_only", false);
             if (host.endsWith(".gmail.com"))
                 bc = false;
             factory = new SSLSocketFactoryService(
                     context, host, port, insecure, dane,
                     ssl_harden, strict, cert_strict, cert_transparency, check_names,
-                    bc, fips, key, chain, fingerprint);
+                    bc, fips, pqonly, key, chain, fingerprint);
             properties.put("mail." + protocol + ".ssl.socketFactory", factory);
             properties.put("mail." + protocol + ".socketFactory.fallback", "false");
             properties.put("mail." + protocol + ".ssl.checkserveridentity", "false");
@@ -792,7 +813,7 @@ public class EmailService implements AutoCloseable {
                             host, port, true, false,
                             false, false, false, false,
                             false,
-                            true, false,
+                            true, false, false,
                             factory.key, factory.chain, factory.trustedFingerprint);
                     properties.put("mail." + protocol + ".ssl.socketFactory", factory);
                     _connect(main, port, require_id, user, factory);
@@ -1172,6 +1193,8 @@ public class EmailService implements AutoCloseable {
         private boolean secure;
         private boolean ssl_harden;
         private boolean ssl_harden_strict;
+        private boolean fips;
+        private boolean pqonly;
         private PrivateKey key;
         private X509Certificate[] chain;
         private String trustedFingerprint;
@@ -1182,12 +1205,14 @@ public class EmailService implements AutoCloseable {
                                 boolean insecure, boolean dane,
                                 boolean ssl_harden, boolean ssl_harden_strict, boolean cert_strict, boolean cert_transparency,
                                 boolean check_names,
-                                boolean bc, boolean fips,
+                                boolean bc, boolean fips, boolean pqonly,
                                 PrivateKey key, X509Certificate[] chain, String fingerprint) throws GeneralSecurityException {
             this.server = host;
             this.secure = !insecure;
             this.ssl_harden = ssl_harden;
             this.ssl_harden_strict = ssl_harden_strict;
+            this.fips = fips;
+            this.pqonly = pqonly;
             this.key = key;
             this.chain = chain;
             this.trustedFingerprint = fingerprint;
@@ -1352,6 +1377,24 @@ public class EmailService implements AutoCloseable {
                         }
                     sslSocket.setEnabledCipherSuites(ciphers.toArray(new String[0]));
                 }
+
+                if (!Helper.isPlayStoreInstall() && !fips && pqonly && sslSocket instanceof BCSSLSocket)
+                    try {
+                        if (Arrays.asList(sslSocket.getEnabledProtocols()).contains("TLSv1.3")) {
+                            BCSSLSocket bcSocket = (BCSSLSocket) sslSocket;
+                            BCSSLParameters parameters = bcSocket.getParameters();
+                            parameters.setNamedGroups(SSL_PQ_HYBRID_GROUPS);
+                            parameters.setEarlyKeyShares(SSL_PQ_EARLY_KEY_SHARES);
+                            parameters.setSignatureSchemes(SSL_PQ_SIGNATURE_SCHEMES);
+                            bcSocket.setParameters(parameters);
+
+                            Log.i("BCJSSE named groups=" + TextUtils.join(",", SSL_PQ_HYBRID_GROUPS));
+                            Log.i("BCJSSE early key shares=" + TextUtils.join(",", SSL_PQ_EARLY_KEY_SHARES));
+                            Log.i("BCJSSE signature schemes=" + TextUtils.join(",", SSL_PQ_SIGNATURE_SCHEMES));
+                        }
+                    } catch (Throwable ex) {
+                        Log.e(ex);
+                    }
 
                 Log.i("SSL protocols=" + TextUtils.join(",", sslSocket.getEnabledProtocols()));
                 Log.i("SSL ciphers=" + TextUtils.join(",", sslSocket.getEnabledCipherSuites()));
