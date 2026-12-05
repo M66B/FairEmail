@@ -445,6 +445,7 @@
         domain="fastmail\\..*"
         id="fastmail"
         link="https://www.fastmail.com/help/technical/servernamesandports.html"
+        mx=".*\\.messagingengine\\.com"
         order="9"
         register="https://app.fastmail.com/signup/">
         <imap
