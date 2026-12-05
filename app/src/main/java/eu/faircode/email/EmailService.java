@@ -47,11 +47,7 @@ import com.sun.mail.util.MailConnectException;
 import com.sun.mail.util.SocketConnectException;
 import com.sun.mail.util.TraceOutputStream;
 
-import org.bouncycastle.jsse.BCSSLContext;
-import org.bouncycastle.jsse.BCSSLParameters;
-import org.bouncycastle.jsse.BCSSLSocket;
 import org.bouncycastle.jsse.provider.BouncyCastleJsseProvider;
-import org.bouncycastle.jsse.util.ContextUtil;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -170,17 +166,6 @@ public class EmailService implements AutoCloseable {
 
     private static final Pattern SSL_CIPHER_BLACKLIST_STRICT =
             Pattern.compile("(.*(_DES|DH_|DSS|EXPORT|MD5|NULL|RC4|TLS_FALLBACK_SCSV|RSA).*)|(.*SHA$)");
-
-    // BCJSSE does not offer these TLS 1.3 authentication schemes by default
-    private static final String[] SSL_PQ_SIGNATURE_SCHEMES = {
-            "mldsa65", "mldsa44", "mldsa87",
-            "slhdsa_sha2_128s", "slhdsa_sha2_128f",
-            "slhdsa_sha2_192s", "slhdsa_sha2_192f",
-            "slhdsa_sha2_256s", "slhdsa_sha2_256f",
-            "slhdsa_shake_128s", "slhdsa_shake_128f",
-            "slhdsa_shake_192s", "slhdsa_shake_192f",
-            "slhdsa_shake_256s", "slhdsa_shake_256f"
-    };
 
     // TLS_FALLBACK_SCSV https://tools.ietf.org/html/rfc7507
     // TLS_EMPTY_RENEGOTIATION_INFO_SCSV https://tools.ietf.org/html/rfc5746
@@ -1187,7 +1172,6 @@ public class EmailService implements AutoCloseable {
         private boolean secure;
         private boolean ssl_harden;
         private boolean ssl_harden_strict;
-        private String[] defaultBCSignatureSchemes;
         private PrivateKey key;
         private X509Certificate[] chain;
         private String trustedFingerprint;
@@ -1246,15 +1230,6 @@ public class EmailService implements AutoCloseable {
                 sslContext = SSLContext.getInstance(protocol);
             Log.i("Using protocol=" + protocol + " bc=" + bc + " FIPS=" + fips);
             sslContext.init(km, tms, null);
-
-            if (bc) {
-                BCSSLContext bcContext = ContextUtil.getBCSSLContext(sslContext);
-                if (bcContext != null) {
-                    BCSSLParameters defaults = bcContext.getDefaultParameters(true);
-                    if (defaults != null)
-                        defaultBCSignatureSchemes = defaults.getSignatureSchemes();
-                }
-            }
 
             factory = sslContext.getSocketFactory();
         }
@@ -1376,25 +1351,6 @@ public class EmailService implements AutoCloseable {
                             ciphers.add(cipher);
                         }
                     sslSocket.setEnabledCipherSuites(ciphers.toArray(new String[0]));
-                }
-
-                if (sslSocket instanceof BCSSLSocket &&
-                        Arrays.asList(sslSocket.getEnabledProtocols()).contains("TLSv1.3")) {
-                    BCSSLSocket bcSocket = (BCSSLSocket) sslSocket;
-                    BCSSLParameters parameters = bcSocket.getParameters();
-                    String[] configured = parameters.getSignatureSchemes();
-                    String[] baseline = (configured == null ? defaultBCSignatureSchemes : configured);
-                    if (baseline == null || baseline.length == 0)
-                        Log.i("BCJSSE keeping default signature schemes");
-                    else {
-                        List<String> schemes = new ArrayList<>(Arrays.asList(SSL_PQ_SIGNATURE_SCHEMES));
-                        for (String scheme : baseline)
-                            if (!schemes.contains(scheme))
-                                schemes.add(scheme);
-                        parameters.setSignatureSchemes(schemes.toArray(new String[0]));
-                        bcSocket.setParameters(parameters);
-                        Log.i("BCJSSE signature schemes=" + TextUtils.join(",", schemes));
-                    }
                 }
 
                 Log.i("SSL protocols=" + TextUtils.join(",", sslSocket.getEnabledProtocols()));
