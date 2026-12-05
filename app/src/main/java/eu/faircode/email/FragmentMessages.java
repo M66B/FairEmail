@@ -11458,7 +11458,7 @@ public class FragmentMessages extends FragmentBase
                     if (!message.folder.equals(junk.id)) {
                         EntityOperation.queue(context, message, EntityOperation.MOVE, junk.id, null, null, true);
 
-                        if (!Helper.isPlayStoreInstall()) {
+                        if (!Helper.isPlayStoreInstall() && false) {
                             List<EntityMessage> similar = db.message().getMessagesBySender(message.folder, message.sender);
                             if (similar != null)
                                 for (EntityMessage m : similar)
