@@ -291,20 +291,20 @@ public class WidgetUnified extends AppWidgetProvider {
 
     static void updateData(Context context) {
         Log.i("Widget unified update");
-        if (ActivityBilling.isPro(context)) {
-            AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
-            if (appWidgetManager == null) {
-                Log.w("No app widget manager"); // Fairphone FP2
-                return;
-            }
 
-            try {
-                int[] appWidgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(context, WidgetUnified.class));
-                for (int appWidgetId : appWidgetIds)
-                    init(context, appWidgetId);
-                EntityLog.log(context, "Updated widget data count=" + appWidgetIds.length);
-            } catch (Throwable ex) {
-                Log.e(ex);
+        AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+        if (appWidgetManager == null) {
+            Log.w("No app widget manager"); // Fairphone FP2
+            return;
+        }
+
+        try {
+            int[] appWidgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(context, WidgetUnified.class));
+            for (int appWidgetId : appWidgetIds)
+                init(context, appWidgetId);
+            EntityLog.log(context, "Updated widget data count=" + appWidgetIds.length);
+        } catch (Throwable ex) {
+            Log.e(ex);
             /*
                 java.lang.RuntimeException: system server dead?
                   at android.appwidget.AppWidgetManager.getAppWidgetIds(AppWidgetManager.java:1053)
@@ -317,7 +317,6 @@ public class WidgetUnified extends AppWidgetProvider {
                   at androidx.lifecycle.LiveData$1.run(SourceFile:91)
                 Caused by: android.os.DeadObjectException
              */
-            }
         }
     }
 }
