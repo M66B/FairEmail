@@ -582,7 +582,7 @@
     <string name="title_advanced_bouncy_castle">Use Bouncy Castle\'s secure socket provider (JSSE)</string>
     <string name="title_advanced_bouncy_castle_remark">Enabling this can lead to connection problems</string>
     <string name="title_advanced_fips_mode">Apply TLS restrictions</string>
-    <string name="title_advanced_pq_only">Post Quantum Encryption only</string>
+    <string name="title_advanced_pq_only">Post-Quantum Encryption only</string>
     <string name="title_advanced_local_network">Local network permissions</string>
     <string name="title_advanced_manage_connectivity">Manage connectivity</string>
 
