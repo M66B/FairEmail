@@ -31,10 +31,11 @@ import android.net.Uri;
 import android.os.Build;
 import android.text.TextUtils;
 import android.util.Pair;
-import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.ViewParent;
 import android.view.accessibility.AccessibilityEvent;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
@@ -56,6 +57,7 @@ public class WebViewEx extends WebView implements DownloadListener, View.OnLongC
     private int height;
     private int maxHeight;
     private int viewportHeight;
+    private final int touchSlop;
     private IWebView intf;
     private Runnable onPageLoaded;
     private String hash;
@@ -67,6 +69,7 @@ public class WebViewEx extends WebView implements DownloadListener, View.OnLongC
 
     public WebViewEx(Context context) {
         super(context);
+        this.touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         this.viewportHeight = prefs.getInt("viewport_height", getDefaultViewportHeight(context));
@@ -374,58 +377,105 @@ public class WebViewEx extends WebView implements DownloadListener, View.OnLongC
 
     @Override
     public boolean onGenericMotionEvent(MotionEvent event) {
-        if (event.getAction() == MotionEvent.ACTION_SCROLL &&
-                (event.getSource() & InputDevice.SOURCE_MOUSE) != 0)
-            return false;
+        if (event.getActionMasked() == MotionEvent.ACTION_SCROLL) {
+            float vertical = event.getAxisValue(MotionEvent.AXIS_VSCROLL);
+            if (vertical != 0 &&
+                    (viewportHeight == 0 || !canScrollVertically(vertical > 0 ? -1 : 1)))
+                return false;
+        }
         return super.onGenericMotionEvent(event);
     }
 
-    private float lastX;
+    private enum Gesture {
+        UNDECIDED, HORIZONTAL, VERTICAL, WEB_VIEW, PARENT
+    }
+
+    private Gesture gesture = Gesture.UNDECIDED;
+    private float downX;
+    private float downY;
     private float lastY;
-    private int lastXoff;
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        boolean intercept = false;
-        if (event.getAction() == MotionEvent.ACTION_DOWN)
-            intercept = true; // Prevent ACTION_CANCEL on fling
-        else if (event.getAction() == MotionEvent.ACTION_MOVE) {
-            int yrange = computeVerticalScrollRange();
-            int yextend = computeVerticalScrollExtent();
-            boolean canScrollVertical = (yrange > yextend);
-            if (canScrollVertical) {
-                int bottom = yrange - yextend;
-                int yoff = computeVerticalScrollOffset();
-                float dy = lastY - event.getY();
-                intercept = (yoff > 0 || dy >= 0) && (yoff < bottom || dy <= 0);
-            }
+        ViewParent parent = getParent();
+        if (parent == null)
+            return super.onTouchEvent(event);
 
-            if (!intercept) {
-                int xrange = computeHorizontalScrollRange();
-                int xextend = computeHorizontalScrollExtent();
-                boolean canScrollHorizontal = (xrange > xextend);
-                if (canScrollHorizontal) {
-                    int right = xrange - xextend;
-                    int xoff = computeHorizontalScrollOffset();
-                    int ldx = xoff - lastXoff;
-                    float dx = lastX - event.getX();
-                    intercept = (xoff > 0 || dx >= 0) &&
-                            (xoff < right || dx <= 0) &&
-                            (Math.signum(dx) == Math.signum(ldx));
-                    lastXoff = xoff;
+        int action = event.getActionMasked();
+        switch (action) {
+            case MotionEvent.ACTION_DOWN:
+                downX = event.getX();
+                downY = event.getY();
+                lastY = downY;
+                gesture = Gesture.UNDECIDED;
+                parent.requestDisallowInterceptTouchEvent(true);
+                break;
+
+            case MotionEvent.ACTION_POINTER_DOWN:
+                // Keep pinch gestures in the WebView
+                if (gesture != Gesture.PARENT)
+                    gesture = Gesture.WEB_VIEW;
+                break;
+
+            case MotionEvent.ACTION_MOVE: {
+                float y = event.getY();
+                if (gesture == Gesture.UNDECIDED) {
+                    float dx = Math.abs(event.getX() - downX);
+                    float dy = Math.abs(y - downY);
+                    if (Math.max(dx, dy) <= touchSlop)
+                        return true;
+
+                    if (dx > dy)
+                        gesture = (viewportHeight == 0 ? Gesture.HORIZONTAL : Gesture.WEB_VIEW);
+                    else
+                        gesture = Gesture.VERTICAL;
                 }
+
+                if (gesture == Gesture.VERTICAL) {
+                    float scrollDelta = lastY - y;
+                    lastY = y;
+                    if (viewportHeight == 0 || (scrollDelta != 0 &&
+                            !canScrollVertically(scrollDelta > 0 ? 1 : -1))) {
+                        gesture = Gesture.PARENT;
+                        // End WebView's touch sequence before allowing the parent to intercept
+                        MotionEvent cancel = MotionEvent.obtainNoHistory(event);
+                        try {
+                            cancel.setAction(MotionEvent.ACTION_CANCEL);
+                            super.onTouchEvent(cancel);
+                        } finally {
+                            cancel.recycle();
+                            parent.requestDisallowInterceptTouchEvent(false);
+                        }
+                        return true;
+                    }
+                }
+                break;
             }
         }
 
-        // There will be scroll issues without this
-        if (viewportHeight == 0)
-            intercept = false;
+        boolean handled;
+        if (gesture == Gesture.PARENT)
+            handled = true;
+        else if (gesture == Gesture.HORIZONTAL &&
+                (action == MotionEvent.ACTION_MOVE || action == MotionEvent.ACTION_UP)) {
+            // Keep diagonal drift out of the horizontal drag and fling
+            MotionEvent horizontal = MotionEvent.obtainNoHistory(event);
+            try {
+                horizontal.offsetLocation(0, downY - event.getY());
+                handled = super.onTouchEvent(horizontal);
+            } finally {
+                horizontal.recycle();
+            }
+        } else
+            handled = super.onTouchEvent(event);
 
-        getParent().requestDisallowInterceptTouchEvent(intercept || event.getPointerCount() > 1);
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            gesture = Gesture.UNDECIDED;
+            parent.requestDisallowInterceptTouchEvent(false);
+        } else
+            parent.requestDisallowInterceptTouchEvent(gesture != Gesture.PARENT);
 
-        lastX = event.getX();
-        lastY = event.getY();
-        return super.onTouchEvent(event);
+        return handled;
     }
 
     @Override
