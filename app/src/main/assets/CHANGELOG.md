@@ -36,6 +36,12 @@ For support you can use [the contact form](https://contact.faircode.eu/?product=
 
 ### Next version (Work in progress)
 
+* Added Post Quantum Encryption only option (connection settings tab page)
+* Improved original message view scrolling
+* Small improvements and minor bug fixes
+* Bouncy Castle to [version 1.87](https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-87/)
+* Updated [translations](https://crowdin.com/project/open-source-email)
+
 ### 1.2343 2026-12-01 *
 
 * Fixed a regression
