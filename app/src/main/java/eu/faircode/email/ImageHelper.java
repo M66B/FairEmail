@@ -932,6 +932,7 @@ class ImageHelper {
                     bm.recycle();
                     bm = rotated;
                 } catch (Throwable ex) {
+                    // java.lang.IllegalArgumentException: can't create bitmap without a color space
                     Log.e(ex);
                 }
         }
