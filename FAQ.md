@@ -1161,7 +1161,8 @@ Common errors:
 
 * *No certificate found matching targetContraints*: this likely means you are using an old version of FairEmail
 * *unable to find valid certification path to requested target*: basically this means one or more intermediate or root certificates were not found
-* *Private key does not match any encryption keys*: the selected key cannot be used to decrypt the message, probably because it is the incorrect key
+* *Private key does not match any encryption keys* or *This message cannot be decrypted with the selected key*: the selected key cannot be used to decrypt the message, probably because it is the incorrect key
+* *An RSA key cannot be used for key agreement*: an RSA key was selected, but the messages uses ECDH
 * *No private key*: no certificate was selected or no certificate was available in the Android keystore
 * *Memory allocation failed*: Android supports keys up to 4096 bits only (Android [issue 199605614](https://issuetracker.google.com/issues/199605614))
 * *message-digest attribute value does not match calculated value*: the signature doesn't match the message, possibly because the message was changed, or because an incorrect or key was used
