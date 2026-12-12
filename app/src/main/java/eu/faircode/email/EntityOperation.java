@@ -324,7 +324,10 @@ public class EntityOperation {
 
                 if (autoread || autounflag || reset_importance) {
                     for (EntityMessage similar : db.message().getMessagesBySimilarity(message.account, message.id, message.msgid, message.hash)) {
-                        if ((account != null && !account.isGmail()) &&
+                        EntityFolder folder = db.folder().getFolder(message.folder);
+                        if (account == null || folder == null)
+                            continue;
+                        if ((!account.isGmail() || EntityFolder.ARCHIVE.equals(folder.type)) &&
                                 !Objects.equals(message.id, similar.id) &&
                                 Objects.equals(message.msgid, similar.msgid))
                             continue;
