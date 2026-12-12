@@ -417,7 +417,7 @@ public class CloudSync {
                                 (laccount == null ? "insert" :
                                         (EntityAccount.areEqual(raccount, laccount,
                                                 laccount.auth_type == ServiceAuthenticator.AUTH_TYPE_PASSWORD, false)
-                                                ? "equal" : "update")) +
+                                         ? "equal" : "update")) +
                                 " rev=" + revision +
                                 " left=" + (left == null ? null : left.name + ":" + left.type) +
                                 " right=" + (right == null ? null : right.name + ":" + right.type) +
@@ -537,7 +537,7 @@ public class CloudSync {
                                     (lidentity == null ? "insert" :
                                             (EntityIdentity.areEqual(ridentity, lidentity,
                                                     lidentity.auth_type == ServiceAuthenticator.AUTH_TYPE_PASSWORD, false)
-                                                    ? "equal" : "update")) +
+                                             ? "equal" : "update")) +
                                     " rev=" + revision +
                                     " size=" + value.length());
 

@@ -145,8 +145,7 @@ public class IMAPFolderEx extends IMAPFolder {
                         Log.w(cfx);
                         throw new FolderNotFoundException(folder,
                                 folder.getFullName() + " does not exist");
-                    }
-                    else
+                    } else
                         throw new MessagingException(cfx.getMessage(), cfx);
                 } catch (ConnectionException cex) {
                     throw new FolderClosedException(this, cex.getMessage());

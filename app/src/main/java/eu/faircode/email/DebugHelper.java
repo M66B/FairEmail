@@ -828,12 +828,12 @@ public class DebugHelper {
                         "optimizing=" + (ignoring == null ? null : !ignoring) + (Boolean.FALSE.equals(ignoring) ? " !!!" : "") +
                         " bucket=" + (bucket == null ? null :
                         Helper.getStandbyBucketName(bucket) +
-                                (bucket > UsageStatsManager.STANDBY_BUCKET_ACTIVE ? " !!!" : "")) +
+                        (bucket > UsageStatsManager.STANDBY_BUCKET_ACTIVE ? " !!!" : "")) +
                         " canSchedule=" + canSchedule + (canSchedule ? "" : " !!!") +
                         " auto_optimize=" + auto_optimize + (auto_optimize ? " !!!" : "") +
                         " notifications=" + (filter == null ? null :
                         Helper.getInterruptionFilter(filter) +
-                                (filter == NotificationManager.INTERRUPTION_FILTER_ALL ? "" : " !!!")) + "\r\n" +
+                        (filter == NotificationManager.INTERRUPTION_FILTER_ALL ? "" : " !!!")) + "\r\n" +
                         "accounts=" + accounts.size() +
                         " folders=" + db.folder().countSync() + "/" + db.folder().countTotal() +
                         " messages=" + db.message().countTotal() +
@@ -1006,8 +1006,8 @@ public class DebugHelper {
                                         ":" + ServiceAuthenticator.getAuthTypeName(identity.auth_type) + "]" +
                                         (TextUtils.isEmpty(identity.sender_extra_regex) ? "" : " regex=" + identity.sender_extra_regex) +
                                         (!identity.sender_extra ? "" : " edit" +
-                                                (identity.sender_extra_name ? "+name" : "-name") +
-                                                (identity.reply_extra_name ? "+copy" : "-copy")) +
+                                                                       (identity.sender_extra_name ? "+name" : "-name") +
+                                                                       (identity.reply_extra_name ? "+copy" : "-copy")) +
                                         " " + identity.host + ":" + identity.port + "/" +
                                         EmailService.getEncryptionName(identity.encryption) +
                                         (identity.insecure ? " !!!" : "") +

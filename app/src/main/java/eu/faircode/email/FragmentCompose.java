@@ -6553,15 +6553,15 @@ public class FragmentCompose extends FragmentBase {
                         for (EntityAttachment attachment : attachments)
                             if (attachment.subsequence == null
                                     ? !attachment.isEncryption() &&
-                                    (cid.contains(attachment.cid) ||
-                                            !("reply".equals(action) || "reply_all".equals(action)))
+                                      (cid.contains(attachment.cid) ||
+                                       !("reply".equals(action) || "reply_all".equals(action)))
                                     : "forward".equals(action) &&
-                                    tnef.size() == 1 &&
+                                      tnef.size() == 1 &&
                                     attachment.sequence.equals(tnef.get(0).sequence) &&
-                                    !"subject.txt".equals(attachment.name) &&
-                                    !"body.html".equals(attachment.name) &&
-                                    !"body.rtf".equals(attachment.name) &&
-                                    !"attributes.txt".equals(attachment.name)) {
+                                      !"subject.txt".equals(attachment.name) &&
+                                      !"body.html".equals(attachment.name) &&
+                                      !"body.rtf".equals(attachment.name) &&
+                                      !"attributes.txt".equals(attachment.name)) {
                                 if (attachment.available) {
                                     File source = attachment.getFile(context);
 

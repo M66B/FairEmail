@@ -120,6 +120,7 @@ class OptionsSuggestionAdapter extends RecyclerView.Adapter<OptionsSuggestionAda
 
     static class Holder extends RecyclerView.ViewHolder {
         final TextView label;
+
         Holder(TextView label) {
             super(label);
             this.label = label;

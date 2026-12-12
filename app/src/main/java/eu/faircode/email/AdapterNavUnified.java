@@ -140,8 +140,8 @@ public class AdapterNavUnified extends RecyclerView.Adapter<AdapterNavUnified.Vi
 
             String name = (folder.category != null ? folder.category :
                     (folder.type == null
-                            ? context.getString(R.string.title_folder_unified)
-                            : EntityFolder.localizeType(context, folder.type)));
+                     ? context.getString(R.string.title_folder_unified)
+                     : EntityFolder.localizeType(context, folder.type)));
 
             int unexposed = (show_unexposed ? folder.unexposed : 0);
             if (count > 0 || unexposed > 0) {

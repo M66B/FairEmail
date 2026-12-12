@@ -153,8 +153,8 @@ public class CalendarHelper {
                 CalendarContract.Calendars.ACCOUNT_NAME + " = ?" +
                         " AND " + (selectedName == null
                         ? "(" + CalendarContract.Calendars.CALENDAR_DISPLAY_NAME + " IS NULL" +
-                        " OR " + CalendarContract.Calendars.CALENDAR_DISPLAY_NAME + " = ''" +
-                        " OR " + CalendarContract.Calendars.CALENDAR_DISPLAY_NAME + " = ?)"
+                          " OR " + CalendarContract.Calendars.CALENDAR_DISPLAY_NAME + " = ''" +
+                          " OR " + CalendarContract.Calendars.CALENDAR_DISPLAY_NAME + " = ?)"
                         : CalendarContract.Calendars.CALENDAR_DISPLAY_NAME + " = ?") +
                         " AND " + CalendarContract.Events.UID_2445 + " = ?",
                 selectedName == null
@@ -230,8 +230,8 @@ public class CalendarHelper {
                         " AND " + CalendarContract.Calendars.ACCOUNT_NAME + " = ?" +
                         " AND " + (selectedName == null
                         ? "(" + CalendarContract.Calendars.CALENDAR_DISPLAY_NAME + " IS NULL" +
-                        " OR " + CalendarContract.Calendars.CALENDAR_DISPLAY_NAME + " = ''" +
-                        " OR " + CalendarContract.Calendars.CALENDAR_DISPLAY_NAME + " = ?)"
+                          " OR " + CalendarContract.Calendars.CALENDAR_DISPLAY_NAME + " = ''" +
+                          " OR " + CalendarContract.Calendars.CALENDAR_DISPLAY_NAME + " = ?)"
                         : CalendarContract.Calendars.CALENDAR_DISPLAY_NAME + " = ?"),
                 selectedName == null
                         ? new String[]{selectedAccount, selectedAccount}

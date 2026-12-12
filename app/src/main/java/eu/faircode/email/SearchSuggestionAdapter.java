@@ -78,6 +78,7 @@ class SearchSuggestionAdapter extends RecyclerView.Adapter<SearchSuggestionAdapt
 
     static class Holder extends RecyclerView.ViewHolder {
         final TextView text;
+
         Holder(@NonNull TextView view) {
             super(view);
             text = view;

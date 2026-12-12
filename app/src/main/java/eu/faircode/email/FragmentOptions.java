@@ -565,6 +565,7 @@ public class FragmentOptions extends FragmentBase {
                 Drawable previous = child.getBackground();
                 child.post(new Runnable() {
                     private int count = 0;
+
                     @Override
                     public void run() {
                         if (count % 2 == 1)
