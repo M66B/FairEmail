@@ -119,8 +119,12 @@ Supported download locations:
 * [GitHub](https://github.com/M66B/FairEmail/releases)
 * [Play store](https://play.google.com/store/apps/details?id=eu.faircode.email)
 * [Play store](https://play.google.com/apps/testing/eu.faircode.email) (test)
+
+Unsupported alternative download locations:
+
 * [F-Droid](https://f-droid.org/en/packages/eu.faircode.email/) &mdash; **Please read [this FAQ](https://github.com/M66B/FairEmail/blob/master/FAQ.md#faq147)**
 * [IzzyOnDroid](https://apt.izzysoft.de/fdroid/index/apk/eu.faircode.email) (verified GitHub release)
+* [Obtanium](https://obtainium.imranr.dev/) (GitHub releases)
 * ~~[AppGallery](https://wap3.hispace.hicloud.com/uowap/index.jsp#/detailApp/C101678151) (the AppGallery app can be downloaded [here](https://huaweimobileservices.com/appgallery/))~~
 * ~~[Amazon](https://www.amazon.com/gp/product/B0983R6MH2)~~ (the APK file repackaged by Amazon is incomplete! An issue report was never answered by Amazon.)
 
