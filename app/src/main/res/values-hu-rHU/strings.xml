@@ -495,6 +495,8 @@
     <string name="title_advanced_open_safe">Csak biztonságos kapcsolatok megnyitása</string>
     <string name="title_advanced_http_redirect">Engedélyezi a kapcsolat-átirányítást</string>
     <string name="title_advanced_bouncy_castle">A Bouncy Castle biztonságos kapcsolat szolgáltatást (JSSE) használja</string>
+    <string name="title_advanced_bouncy_castle_remark">Ennek engedélyezése kapcsolódási gondokhoz vezethet</string>
+    <string name="title_advanced_pq_only">Csak posztkvantum titkosítással</string>
     <string name="title_advanced_local_network">Helyi hálózat elérése</string>
     <string name="title_advanced_manage_connectivity">Adatkapcsolat kezelése</string>
     <string name="title_advanced_caption_general">Általános</string>
@@ -572,7 +574,7 @@
     <string name="title_advanced_distinguish_contacts">Húzza alá a küldőt, ha az egy ismert, korábban megcímzett helyi névjegy</string>
     <string name="title_advanced_show_recipients">Címzettek mutatása az üzenet fejlécében</string>
     <string name="title_advanced_reverse_addresses">Címzett mutatása az elküldött üzenetekben</string>
-    <string name="title_advanced_reverse_always" comment="title_advanced_reverse_always Title for sub option &quot;(Show recipient for sent messages) In all folders&quot;">Összes mappában</string>
+    <string name="title_advanced_reverse_always">Összes mappában</string>
     <string name="title_advanced_font_size_sender">Feladó nevének betűmérete</string>
     <string name="title_advanced_sender_ellipsize">A küldő rövidítése, ha szükséges</string>
     <string name="title_advanced_subject_top">Tárgy megjelenítése a küldő fölött</string>
@@ -847,6 +849,7 @@
     <string name="title_advanced_cleanup_attachments">Régi üzenetek csatolmányainak törlése</string>
     <string name="title_advanced_cleanup">Takarítás</string>
     <string name="title_advanced_google_backup">Használja az Android biztonsági mentést</string>
+    <string name="title_advanced_google_backup_remark">Biztonsági mentés csak akkor készül, ha az eszközt képernyőzár védi</string>
     <string name="title_advanced_app">Alkalmazásbeállítások</string>
     <string name="title_advanced_more">Több opció</string>
     <string name="title_advanced_main_log">Alap naplózás</string>
@@ -975,6 +978,8 @@
     <string name="title_advanced_edit_name">Név szerkesztése</string>
     <string name="title_advanced_create_alias">Fedőnév létrehozása</string>
     <string name="title_advanced_create_alias_remark">Sok esetben a fedőneves címet az email szolgáltató oldalán keresztül kell visszaigazolni</string>
+    <string name="title_advanced_import_aliases">Identitások importálása</string>
+    <string name="title_advanced_import_aliases_new">Új identitások: %1$s</string>
     <string name="title_create_folder">Mappa létrehozása</string>
     <string name="title_create_folder_name">Mappanév</string>
     <string name="title_create_folder_parent">Szülő-mappa</string>

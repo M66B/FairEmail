@@ -494,6 +494,9 @@ U zult de meeste opties niet nodig hebben en aangezien sommige opties vrij speci
     <string name="title_advanced_open_safe">Alleen beveiligde verbindingen openen</string>
     <string name="title_advanced_http_redirect">Verbindingsomleiding toestaan</string>
     <string name="title_advanced_bouncy_castle">Gebruik de secure socket provider van Bouncy Castle (JSSE)</string>
+    <string name="title_advanced_bouncy_castle_remark">Dit inschakelen kan leiden tot verbindingsproblemen</string>
+    <string name="title_advanced_fips_mode">TLS-beperkingen toepassen</string>
+    <string name="title_advanced_pq_only">Alleen Post Quantum-encryptie</string>
     <string name="title_advanced_local_network">Lokale netwerkrechten</string>
     <string name="title_advanced_manage_connectivity">Beheer connectiviteit</string>
     <string name="title_advanced_caption_general">Algemeen</string>
@@ -571,7 +574,7 @@ U zult de meeste opties niet nodig hebben en aangezien sommige opties vrij speci
     <string name="title_advanced_distinguish_contacts">Onderstreep de afzender wanneer de afzender bekend staat als lokaal \'aan\'-contact</string>
     <string name="title_advanced_show_recipients">Geadresseerden in berichtkop tonen</string>
     <string name="title_advanced_reverse_addresses">Toon ontvanger voor verzonden berichten</string>
-    <string name="title_advanced_reverse_always" comment="title_advanced_reverse_always Title for sub option &quot;(Show recipient for sent messages) In all folders&quot;">In alle mappen</string>
+    <string name="title_advanced_reverse_always">In alle mappen</string>
     <string name="title_advanced_font_size_sender">Tekengrootte afzender</string>
     <string name="title_advanced_sender_ellipsize">Indien nodig, verkort de afzender</string>
     <string name="title_advanced_subject_top">Toon onderwerp boven afzender</string>
@@ -845,6 +848,7 @@ De standaard versleutelingsmethode (PGP of S/MIME) wordt per identiteit opgeslag
     <string name="title_advanced_cleanup">Opruimen</string>
     <string name="title_advanced_last_cleanup">Laatste schoonmaak: %1$s</string>
     <string name="title_advanced_google_backup">Gebruik Android\'s gegevens backup</string>
+    <string name="title_advanced_google_backup_remark">Back-ups worden alleen uitgevoerd als het apparaat is beveiligd met een vergrendelscherm</string>
     <string name="title_advanced_app">App instellingen</string>
     <string name="title_advanced_more">Meer opties</string>
     <string name="title_advanced_main_log">Hoofdlog</string>
@@ -974,6 +978,8 @@ De standaard versleutelingsmethode (PGP of S/MIME) wordt per identiteit opgeslag
     <string name="title_advanced_edit_name">Naam wijzigen</string>
     <string name="title_advanced_create_alias">Maak alias</string>
     <string name="title_advanced_create_alias_remark">In veel gevallen moet een alias adres eerst worden geverifieerd via de website van de mailprovider</string>
+    <string name="title_advanced_import_aliases">Aliassen importeren</string>
+    <string name="title_advanced_import_aliases_new">Nieuwe aliassen: %1$s</string>
     <string name="title_create_folder">Maak map</string>
     <string name="title_create_folder_name">Mapnaam</string>
     <string name="title_create_folder_parent">Bovenliggende map</string>

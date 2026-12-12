@@ -441,6 +441,8 @@
     <string name="title_advanced_check_names">اسامی هاست‌ها را با گواهی‌های سرور مقایسه کنید</string>
     <string name="title_advanced_open_safe">فقط ارتباطات اوپن‌سورس</string>
     <string name="title_advanced_http_redirect">مجاز دانستن تغییر مسیر ارتباط</string>
+    <string name="title_advanced_bouncy_castle_remark">فعال کردن این مورد می‌تواند منجر به مشکلات اتصال شود</string>
+    <string name="title_advanced_pq_only">فقط رمزنگاری پساکوانتومی</string>
     <string name="title_advanced_manage_connectivity">مدیریت اتصال</string>
     <string name="title_advanced_caption_general">عمومی</string>
     <string name="title_advanced_caption_navigation">ناوبری</string>
@@ -502,7 +504,7 @@
     <string name="title_advanced_only_name">تنها نام مخاطبین را نشان بده</string>
     <string name="title_advanced_show_recipients">گیرندگان را در سرتیتر نمایش بده</string>
     <string name="title_advanced_reverse_addresses">نمایش گیرنده پیام‌های ارسالی</string>
-    <string name="title_advanced_reverse_always" comment="title_advanced_reverse_always Title for sub option &quot;(Show recipient for sent messages) In all folders&quot;">در همه پوشه‌ها</string>
+    <string name="title_advanced_reverse_always">در همه پوشه‌ها</string>
     <string name="title_advanced_font_size_sender">اندازه متن فرستنده</string>
     <string name="title_advanced_sender_ellipsize">در صورت نیاز، فرستنده را کوتاه کن</string>
     <string name="title_advanced_subject_top">نمایش موضوع در بالای فرستنده</string>
@@ -669,6 +671,7 @@
     <string name="title_advanced_cleanup_attachments">پیوست‌های پیام‌های قدیمی را حذف کن</string>
     <string name="title_advanced_cleanup">پاک‌سازی</string>
     <string name="title_advanced_google_backup">استفاده از پشتیبان‌گیری داده اندروید</string>
+    <string name="title_advanced_google_backup_remark">نسخه‌های پشتیبان تنها در صورتی ایجاد می‌شوند که دستگاه با قفل صفحه محافظت شده باشد</string>
     <string name="title_advanced_app">تنظیمات برنامه</string>
     <string name="title_advanced_more">گزینه‌های بیشتر</string>
     <string name="title_advanced_debug">حالت عیب‌یابی</string>
@@ -717,6 +720,8 @@
     <string name="title_advanced_never_favorite">هرگز مورد علاقه نشود</string>
     <string name="title_advanced_edit_name">ویرایش نام</string>
     <string name="title_advanced_create_alias_remark">در بسیاری موارد، آدرس‌های مستعار باید ابتدا توسط وبسایت ارائه دهنده ایمیل تایید شوند</string>
+    <string name="title_advanced_import_aliases">وارد کردن نام‌های مستعار</string>
+    <string name="title_advanced_import_aliases_new">نام‌های مستعار جدید: %1$s</string>
     <string name="title_create_folder_name">نام پوشه</string>
     <string name="title_advanced_swipe_actions">تنظیم کنش‌های کشیدن</string>
     <string name="title_select">انتخاب &#8230;</string>

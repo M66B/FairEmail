@@ -503,6 +503,8 @@
     <string name="title_advanced_open_safe">Ouvrir uniquement des connexions sécurisées</string>
     <string name="title_advanced_http_redirect">Autoriser la redirection de connexion</string>
     <string name="title_advanced_bouncy_castle">Utiliser le fournisseur de socket sécurisé de Bouncy Castle (JSSE)</string>
+    <string name="title_advanced_bouncy_castle_remark">Activer ceci peut provoquer des problèmes de connexion</string>
+    <string name="title_advanced_pq_only">Cryptographie post-quantique uniquement</string>
     <string name="title_advanced_local_network">Autorisations d\'accès au réseau local</string>
     <string name="title_advanced_manage_connectivity">Gérer la connectivité</string>
     <string name="title_advanced_caption_general">Général</string>
@@ -580,7 +582,7 @@
     <string name="title_advanced_distinguish_contacts">Souligner l\'expéditeur lorsqu\'il est connu comme contact local</string>
     <string name="title_advanced_show_recipients">Afficher les destinataires dans l\'en-tête du message</string>
     <string name="title_advanced_reverse_addresses">Afficher le destinataire pour les messages envoyés</string>
-    <string name="title_advanced_reverse_always" comment="title_advanced_reverse_always Title for sub option &quot;(Show recipient for sent messages) In all folders&quot;">Dans tous les dossiers</string>
+    <string name="title_advanced_reverse_always">Dans tous les dossiers</string>
     <string name="title_advanced_font_size_sender">Taille de police du champ « Expéditeur »</string>
     <string name="title_advanced_sender_ellipsize">Raccourcir l\'expéditeur si nécessaire</string>
     <string name="title_advanced_subject_top">Afficher l’objet au-dessus de l’expéditeur</string>
@@ -858,6 +860,7 @@
     <string name="title_advanced_cleanup">Nettoyage</string>
     <string name="title_advanced_last_cleanup">Dernier nettoyage : %1$s</string>
     <string name="title_advanced_google_backup">Utiliser la sauvegarde des données d\'Android</string>
+    <string name="title_advanced_google_backup_remark">Les sauvegardes sont effectuées seulement si l\'appareil est protégé par un écran de verrouillage</string>
     <string name="title_advanced_app">Paramètres Android de l\'application</string>
     <string name="title_advanced_more">Plus d\'options</string>
     <string name="title_advanced_main_log">Journalisation principale</string>
@@ -987,6 +990,8 @@
     <string name="title_advanced_edit_name">Modifier le nom</string>
     <string name="title_advanced_create_alias">Créer un alias</string>
     <string name="title_advanced_create_alias_remark">Dans de nombreux cas, une adresse alias doit d\'abord être vérifiée via le site web du fournisseur de messagerie</string>
+    <string name="title_advanced_import_aliases">Importer des alias</string>
+    <string name="title_advanced_import_aliases_new">Nouveaux alias : %1$s</string>
     <string name="title_create_folder">Créer un dossier</string>
     <string name="title_create_folder_name">Nom du dossier</string>
     <string name="title_create_folder_parent">Dossier parent</string>

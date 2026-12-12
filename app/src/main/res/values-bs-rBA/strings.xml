@@ -513,6 +513,8 @@
     <string name="title_advanced_open_safe">Otvaraj samo sigurne konekcije</string>
     <string name="title_advanced_http_redirect">Omogući preusmjeravanje konekcije</string>
     <string name="title_advanced_bouncy_castle">Koristi pružaoca sigurnog priključka od Bouncy Castle-a (JSSE)</string>
+    <string name="title_advanced_bouncy_castle_remark">Uključivanjem ovog može uzrokovati probleme s vezom</string>
+    <string name="title_advanced_pq_only">Samo Post Quantum šifriranje</string>
     <string name="title_advanced_local_network">Dozvole lokalne mreže</string>
     <string name="title_advanced_manage_connectivity">Upravljanje konekcijama</string>
     <string name="title_advanced_caption_general">Općenito</string>
@@ -590,7 +592,7 @@
     <string name="title_advanced_distinguish_contacts">Podvuci pošiljaoca kada je on/a poznat/a kao lokalni \'za\' kontakt</string>
     <string name="title_advanced_show_recipients">Prikaži primaoce u zaglavlju poruke</string>
     <string name="title_advanced_reverse_addresses">Prikaži primaoca poslanih poruka</string>
-    <string name="title_advanced_reverse_always" comment="title_advanced_reverse_always Title for sub option &quot;(Show recipient for sent messages) In all folders&quot;">U svim folderima</string>
+    <string name="title_advanced_reverse_always">U svim folderima</string>
     <string name="title_advanced_font_size_sender">Veličina teksta pošiljaoca</string>
     <string name="title_advanced_sender_ellipsize">Ako je potrebno, skrati ime pošiljaoca</string>
     <string name="title_advanced_subject_top">Prikaži predmet iznad pošiljaoca</string>
@@ -865,6 +867,7 @@
     <string name="title_advanced_cleanup_attachments">Izbriši priloge starih poruka</string>
     <string name="title_advanced_cleanup">Čišćenje</string>
     <string name="title_advanced_google_backup">Koristi sig. kopiju podataka Androida</string>
+    <string name="title_advanced_google_backup_remark">Sigurnosne kopije prave se jedino kada je uređaj zaštićen zaključanim ekranom</string>
     <string name="title_advanced_app">Postavke aplikacije</string>
     <string name="title_advanced_more">Više opcija</string>
     <string name="title_advanced_main_log">Glavni zapis izvještaja</string>
@@ -994,6 +997,8 @@
     <string name="title_advanced_edit_name">Uredi ime</string>
     <string name="title_advanced_create_alias">Kreiraj pseudonim</string>
     <string name="title_advanced_create_alias_remark">U mnogim slučajevima, pseudonimsku adresu prvo mora verifikovati mail provajder preko svog web sajta</string>
+    <string name="title_advanced_import_aliases">Uvezi pseudonime</string>
+    <string name="title_advanced_import_aliases_new">Novi pseudonimi: %1$s</string>
     <string name="title_create_folder">Kreiraj folder</string>
     <string name="title_create_folder_name">Naziv foldera</string>
     <string name="title_create_folder_parent">Matičani folder</string>

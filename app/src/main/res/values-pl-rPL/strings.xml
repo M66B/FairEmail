@@ -525,6 +525,8 @@ Nie musisz być tutaj, aby skonfigurować konto. W tym celu skorzystaj z przycis
     <string name="title_advanced_open_safe">Otwieraj tylko bezpieczne połączenia</string>
     <string name="title_advanced_http_redirect">Zezwalaj na przekierowanie połączenia</string>
     <string name="title_advanced_bouncy_castle">Używaj dostawcy bezpiecznych gniazd Bouncy Castle (JSSE)</string>
+    <string name="title_advanced_bouncy_castle_remark">Włączenie tego może prowadzić do problemów z połączeniem</string>
+    <string name="title_advanced_pq_only">Szyfrowanie Post-Quantum</string>
     <string name="title_advanced_local_network">Uprawnienia sieci lokalnej</string>
     <string name="title_advanced_manage_connectivity">Zarządzaj połączeniami</string>
     <string name="title_advanced_caption_general">Ogólne</string>
@@ -602,7 +604,7 @@ Nie musisz być tutaj, aby skonfigurować konto. W tym celu skorzystaj z przycis
     <string name="title_advanced_distinguish_contacts">Podkreśl nadawcę, gdy znany jest jako lokalny kontakt „do”</string>
     <string name="title_advanced_show_recipients">Pokaż odbiorców w nagłówku wiadomości</string>
     <string name="title_advanced_reverse_addresses">Pokaż odbiorcę wysłanych wiadomości</string>
-    <string name="title_advanced_reverse_always" comment="title_advanced_reverse_always Title for sub option &quot;(Show recipient for sent messages) In all folders&quot;">We wszystkich folderach</string>
+    <string name="title_advanced_reverse_always">We wszystkich folderach</string>
     <string name="title_advanced_font_size_sender">Rozmiar tekstu nadawcy</string>
     <string name="title_advanced_sender_ellipsize">W razie potrzeby skróć nadawcę</string>
     <string name="title_advanced_subject_top">Pokaż temat nad nadawcą</string>
@@ -877,6 +879,7 @@ Nie musisz być tutaj, aby skonfigurować konto. W tym celu skorzystaj z przycis
     <string name="title_advanced_cleanup">Oczyszczanie</string>
     <string name="title_advanced_last_cleanup">Ostatnie czyszczenie: %1$s</string>
     <string name="title_advanced_google_backup">Używaj kopii zapasowej danych Androida</string>
+    <string name="title_advanced_google_backup_remark">Kopie zapasowe są wykonywane tylko wtedy, gdy urządzenie jest chronione ekranem blokady</string>
     <string name="title_advanced_app">Ustawienia aplikacji</string>
     <string name="title_advanced_more">Więcej opcji</string>
     <string name="title_advanced_main_log">Logowanie główne</string>
@@ -1006,6 +1009,8 @@ Nie musisz być tutaj, aby skonfigurować konto. W tym celu skorzystaj z przycis
     <string name="title_advanced_edit_name">Zmień nazwę</string>
     <string name="title_advanced_create_alias">Utwórz alias</string>
     <string name="title_advanced_create_alias_remark">W wielu przypadkach adres aliasu musi być najpierw zweryfikowany za pomocą strony internetowej dostawcy poczty</string>
+    <string name="title_advanced_import_aliases">Importuj aliasy</string>
+    <string name="title_advanced_import_aliases_new">Nowe aliasy: %1$s</string>
     <string name="title_create_folder">Utwórz folder</string>
     <string name="title_create_folder_name">Nazwa folderu</string>
     <string name="title_create_folder_parent">Folder nadrzędny</string>

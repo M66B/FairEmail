@@ -502,6 +502,8 @@
     <string name="title_advanced_open_safe">Apri solo connessioni sicure</string>
     <string name="title_advanced_http_redirect">Consenti il reindirizzamento delle connessioni</string>
     <string name="title_advanced_bouncy_castle">Usa il provider di socket sicuro (JSSE) di Bouncy Castle</string>
+    <string name="title_advanced_bouncy_castle_remark">L\'attivazione di questa opzione può causare problemi di connessione</string>
+    <string name="title_advanced_pq_only">Solo crittografia post-quantistica</string>
     <string name="title_advanced_local_network">Permessi di rete locale</string>
     <string name="title_advanced_manage_connectivity">Gestione delle connessioni</string>
     <string name="title_advanced_caption_general">Generale</string>
@@ -579,7 +581,7 @@
     <string name="title_advanced_distinguish_contacts">Sottolinea il mittente quando è in rubrica</string>
     <string name="title_advanced_show_recipients">Mostra i destinatari nell\'intestazione del messaggio</string>
     <string name="title_advanced_reverse_addresses">Mostra il destinatario nei messaggi inviati</string>
-    <string name="title_advanced_reverse_always" comment="title_advanced_reverse_always Title for sub option &quot;(Show recipient for sent messages) In all folders&quot;">In tutte le cartelle</string>
+    <string name="title_advanced_reverse_always">In tutte le cartelle</string>
     <string name="title_advanced_font_size_sender">Dimensione del testo del mittente</string>
     <string name="title_advanced_sender_ellipsize">Se necessario, abbrevia il mittente</string>
     <string name="title_advanced_subject_top">Mostra l\'oggetto sopra il mittente</string>
@@ -857,6 +859,7 @@
     <string name="title_advanced_cleanup">Pulizia</string>
     <string name="title_advanced_last_cleanup">Ultima pulizia: %1$s</string>
     <string name="title_advanced_google_backup">Usa il backup dei dati di Android</string>
+    <string name="title_advanced_google_backup_remark">Il backup viene eseguito solo se il dispositivo è protetto da un blocco schermo</string>
     <string name="title_advanced_app">Impostazioni dell\'app</string>
     <string name="title_advanced_more">Altre opzioni</string>
     <string name="title_advanced_main_log">Registrazione principale</string>
@@ -986,6 +989,8 @@
     <string name="title_advanced_edit_name">Modificare il nome</string>
     <string name="title_advanced_create_alias">Creare un alias</string>
     <string name="title_advanced_create_alias_remark">In molti casi un indirizzo di alias dev\'essere verificato tramite il sito web del fornitore dell\'email</string>
+    <string name="title_advanced_import_aliases">Importa gli alias</string>
+    <string name="title_advanced_import_aliases_new">Nuovi alias: %1$s</string>
     <string name="title_create_folder">Crea una cartella</string>
     <string name="title_create_folder_name">Nome della cartella</string>
     <string name="title_create_folder_parent">Cartella genitore</string>

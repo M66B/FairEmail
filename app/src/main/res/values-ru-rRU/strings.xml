@@ -526,6 +526,8 @@
     <string name="title_advanced_open_safe">Только безопасные подключения</string>
     <string name="title_advanced_http_redirect">Разрешать перенаправление подключений</string>
     <string name="title_advanced_bouncy_castle">Использовать провайдера защищённых сокетов Bouncy Castle (JSSE)</string>
+    <string name="title_advanced_bouncy_castle_remark">Включение может привести к проблемам с подключением</string>
+    <string name="title_advanced_pq_only">Только постквантовое шифрование</string>
     <string name="title_advanced_local_network">Доступ к локальной сети</string>
     <string name="title_advanced_manage_connectivity">Управление подключением</string>
     <string name="title_advanced_caption_general">По умолчанию</string>
@@ -603,7 +605,7 @@
     <string name="title_advanced_distinguish_contacts">Подчёркивать отправителя, если он известен как локальный контакт \"Кому\"</string>
     <string name="title_advanced_show_recipients">Показывать получателей в заголовке сообщения</string>
     <string name="title_advanced_reverse_addresses">Показывать получателя в отправленных сообщениях</string>
-    <string name="title_advanced_reverse_always" comment="title_advanced_reverse_always Title for sub option &quot;(Show recipient for sent messages) In all folders&quot;">Во всех папках</string>
+    <string name="title_advanced_reverse_always">Во всех папках</string>
     <string name="title_advanced_font_size_sender">Размера текста поля \"Отправитель\"</string>
     <string name="title_advanced_sender_ellipsize">При необходимости сокращать имя отправителя</string>
     <string name="title_advanced_subject_top">Показывать тему выше отправителя</string>
@@ -879,6 +881,7 @@
     <string name="title_advanced_cleanup">Очистка</string>
     <string name="title_advanced_last_cleanup">Последняя очистка: %1$s</string>
     <string name="title_advanced_google_backup">Использовать резервирование Android</string>
+    <string name="title_advanced_google_backup_remark">Резервное копирование выполняется только если устройство защищено блокировкой экрана</string>
     <string name="title_advanced_app">Настройки приложения</string>
     <string name="title_advanced_more">Другие возможности</string>
     <string name="title_advanced_main_log">Основной журнал</string>
@@ -1008,6 +1011,8 @@
     <string name="title_advanced_edit_name">Переименовать</string>
     <string name="title_advanced_create_alias">Создать псевдоним</string>
     <string name="title_advanced_create_alias_remark">Часто псевдоним адреса должен быть предварительно проверен на сайте провайдера почты</string>
+    <string name="title_advanced_import_aliases">Импорт псевдонимов</string>
+    <string name="title_advanced_import_aliases_new">Новые псевдонимы: %1$s</string>
     <string name="title_create_folder">Создать папку</string>
     <string name="title_create_folder_name">Название папки</string>
     <string name="title_create_folder_parent">Родительская папка</string>

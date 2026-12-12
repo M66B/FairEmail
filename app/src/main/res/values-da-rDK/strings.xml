@@ -499,6 +499,8 @@
     <string name="title_advanced_open_safe">Åbn kun sikre forbindelser</string>
     <string name="title_advanced_http_redirect">Tillad forbindelsesomdirigering</string>
     <string name="title_advanced_bouncy_castle">Brug Bouncy Castles secure socket-udbyder (JSSE)</string>
+    <string name="title_advanced_bouncy_castle_remark">Aktivering af dette kan føre til forbindelsesproblemer</string>
+    <string name="title_advanced_pq_only">Kun postkvantekryptering</string>
     <string name="title_advanced_local_network">Lokale netværkstilladelser</string>
     <string name="title_advanced_manage_connectivity">Håndtér konnektivitet</string>
     <string name="title_advanced_caption_general">Generelt</string>
@@ -576,7 +578,7 @@
     <string name="title_advanced_distinguish_contacts">Understreg afsender, når denne er kendt som lokal \'Til\'-kontakt</string>
     <string name="title_advanced_show_recipients">Vis modtagere i beskedhoved</string>
     <string name="title_advanced_reverse_addresses">Vis modtager for sendte beskeder</string>
-    <string name="title_advanced_reverse_always" comment="title_advanced_reverse_always Title for sub option &quot;(Show recipient for sent messages) In all folders&quot;">I alle mapper</string>
+    <string name="title_advanced_reverse_always">I alle mapper</string>
     <string name="title_advanced_font_size_sender">Tekststørrelse, Afsender</string>
     <string name="title_advanced_sender_ellipsize">Om nødvendigt, afkort afsender</string>
     <string name="title_advanced_subject_top">Vis emne over afsender</string>
@@ -852,6 +854,7 @@
     <string name="title_advanced_cleanup">Oprydning</string>
     <string name="title_advanced_last_cleanup">Sidste oprydning: %1$s</string>
     <string name="title_advanced_google_backup">Brug Androids datasikkerhedskopi</string>
+    <string name="title_advanced_google_backup_remark">Sikkerhedskopier udføres kun, hvis enheden er beskyttet med en låseskærm</string>
     <string name="title_advanced_app">App-indstillinger</string>
     <string name="title_advanced_more">Flere valgmuligheder</string>
     <string name="title_advanced_main_log">Hovedlogning</string>
@@ -981,6 +984,8 @@
     <string name="title_advanced_edit_name">Redigér navn</string>
     <string name="title_advanced_create_alias">Opret alias</string>
     <string name="title_advanced_create_alias_remark">I mange tilfælde skal en aliasadresse først bekræftes via e-mailudbyderens websted</string>
+    <string name="title_advanced_import_aliases">Importere aliasser</string>
+    <string name="title_advanced_import_aliases_new">Nye aliasser: %1$s</string>
     <string name="title_create_folder">Opret mappe</string>
     <string name="title_create_folder_name">Mappenavn</string>
     <string name="title_create_folder_parent">Overordnet mappe</string>

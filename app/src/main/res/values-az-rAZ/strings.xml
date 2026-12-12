@@ -577,7 +577,7 @@
     <string name="title_advanced_distinguish_contacts">Göndərən daxili \"alıcı\" kontaktı kimi bilinirsə göndərənin altından xətt çək</string>
     <string name="title_advanced_show_recipients">Mesaj başlığında alıcıları göstər</string>
     <string name="title_advanced_reverse_addresses">Göndərilən mesajların alıcısını göstər</string>
-    <string name="title_advanced_reverse_always" comment="title_advanced_reverse_always Title for sub option &quot;(Show recipient for sent messages) In all folders&quot;">Bütün qovluqlarda</string>
+    <string name="title_advanced_reverse_always">Bütün qovluqlarda</string>
     <string name="title_advanced_font_size_sender">Göndərən mətn ölçüsü</string>
     <string name="title_advanced_sender_ellipsize">Lazım gəlsə, göndərən hissəsini qısaldın</string>
     <string name="title_advanced_subject_top">Göndərənin üstündə mövzunu göstər</string>

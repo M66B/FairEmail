@@ -481,6 +481,8 @@
     <string name="title_advanced_open_safe">보안 연결만 여시오.</string>
     <string name="title_advanced_http_redirect">연결 리디렉션 허용</string>
     <string name="title_advanced_bouncy_castle">Bouncy Castle의 보안 소켓 제공자 (JSSE) 사용</string>
+    <string name="title_advanced_bouncy_castle_remark">이 설정을 켜면 연결 문제가 발생할 수 있습니다</string>
+    <string name="title_advanced_pq_only">양자내성암호만</string>
     <string name="title_advanced_manage_connectivity">연결 관리</string>
     <string name="title_advanced_caption_general">일반</string>
     <string name="title_advanced_caption_navigation">메뉴</string>
@@ -807,6 +809,7 @@
     <string name="title_advanced_send">Send 연동</string>
     <string name="title_advanced_openai">OpenAI (ChatGPT) 연동</string>
     <string name="title_advanced_openai_model">모델</string>
+    <string name="title_advanced_openai_max_tokens">최대 토큰 (비워 두면 무제한)</string>
     <string name="title_advanced_openai_temperature">온도: %1$s</string>
     <string name="title_advanced_openai_moderation">콘텐츠 검토</string>
     <string name="title_advanced_gemini">Gemini 연동</string>
@@ -832,6 +835,7 @@
     <string name="title_advanced_cleanup_attachments">오래된 메세지의 첨부파일 삭제하기</string>
     <string name="title_advanced_cleanup">비우기</string>
     <string name="title_advanced_google_backup">Android 데이터 백업 사용</string>
+    <string name="title_advanced_google_backup_remark">기기가 잠금 화면으로 보호되어 있어야 백업을 수행합니다</string>
     <string name="title_advanced_app">앱 설정</string>
     <string name="title_advanced_more">설정 더보기</string>
     <string name="title_advanced_main_log">메인 로깅</string>
@@ -961,6 +965,8 @@
     <string name="title_advanced_edit_name">이름 수정</string>
     <string name="title_advanced_create_alias">별칭 생성</string>
     <string name="title_advanced_create_alias_remark">대부분의 경우 별칭 주소는 먼저 메일 공급업체의 웹사이트를 통해 확인되어야 합니다</string>
+    <string name="title_advanced_import_aliases">별칭 가져오기</string>
+    <string name="title_advanced_import_aliases_new">새 별칭: %1$s</string>
     <string name="title_create_folder">폴더 생성</string>
     <string name="title_create_folder_name">폴더명</string>
     <string name="title_create_folder_parent">상위 폴더</string>
@@ -1072,6 +1078,7 @@
     <string name="title_no_inbox">받은메일함을 찾을 수 없음</string>
     <string name="title_no_drafts">임시보관함 없음</string>
     <string name="title_no_junk_folder">이 계정에 대한 스팸 폴더가 선택되지 않았습니다</string>
+    <string name="title_no_message">메시지를 찾을 수 없음</string>
     <string name="title_default_composable">기본 이메일 주소는 주계정의 주 사용자 ID에 따라 결정됩니다</string>
     <string name="title_no_composable">이메일을 보내려면 사용자 ID를 설정해야 하며 계정 설정에서 임시보관함으로 사용할 폴더를 선택해야 합니다</string>
     <string name="title_no_standard">이 제공업체는 독점 이메일 프로토콜을 사용하므로 타사 이메일 클라이언트를 사용할 수 없습니다</string>

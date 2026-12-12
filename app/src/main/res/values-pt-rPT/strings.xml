@@ -499,6 +499,8 @@ Não precisará da maioria das opções e, como algumas opções são bastante e
     <string name="title_advanced_open_safe">Abrir apenas ligações seguras</string>
     <string name="title_advanced_http_redirect">Permitir redirecionamento de ligações</string>
     <string name="title_advanced_bouncy_castle">Usar provedor de soquete seguro Bouncy Castle\'s (JSSE)</string>
+    <string name="title_advanced_bouncy_castle_remark">Ativar esta opção pode causar problemas de ligação</string>
+    <string name="title_advanced_pq_only">Somente criptografia pós-quântica</string>
     <string name="title_advanced_local_network">Permissões de rede local</string>
     <string name="title_advanced_manage_connectivity">Gerir conectividade</string>
     <string name="title_advanced_caption_general">Geral</string>
@@ -576,7 +578,7 @@ Não precisará da maioria das opções e, como algumas opções são bastante e
     <string name="title_advanced_distinguish_contacts">Sublinhar o remetente quando o remetente é conhecido como contacto local \'para\'</string>
     <string name="title_advanced_show_recipients">Mostrar destinatários no cabeçalho da mensagem</string>
     <string name="title_advanced_reverse_addresses">Mostrar destinatário das mensagens enviadas</string>
-    <string name="title_advanced_reverse_always" comment="title_advanced_reverse_always Title for sub option &quot;(Show recipient for sent messages) In all folders&quot;">Em todas as pastas</string>
+    <string name="title_advanced_reverse_always">Em todas as pastas</string>
     <string name="title_advanced_font_size_sender">Tamanho da fonte do remetente</string>
     <string name="title_advanced_sender_ellipsize">Quando necessário, encurte o remetente</string>
     <string name="title_advanced_subject_top">Mostrar assunto acima do remetente</string>
@@ -852,6 +854,7 @@ Não precisará da maioria das opções e, como algumas opções são bastante e
     <string name="title_advanced_cleanup_attachments">Apagar anexos de mensagens antigas</string>
     <string name="title_advanced_cleanup">Limpeza</string>
     <string name="title_advanced_google_backup">Usar cópia de segurança de dados do Android</string>
+    <string name="title_advanced_google_backup_remark">As cópias de segurança só são realizadas se o dispositivo estiver protegido com um ecrã de bloqueio</string>
     <string name="title_advanced_app">Definições da aplicação</string>
     <string name="title_advanced_more">Mais opções</string>
     <string name="title_advanced_main_log">Principais registos</string>
@@ -981,6 +984,8 @@ Não precisará da maioria das opções e, como algumas opções são bastante e
     <string name="title_advanced_edit_name">Editar nome</string>
     <string name="title_advanced_create_alias">Criar pseudónimo</string>
     <string name="title_advanced_create_alias_remark">Em muitos casos, um endereço de pseudónimo deve ser primeiro verificado pelo site do provedor de correio</string>
+    <string name="title_advanced_import_aliases">Importar aliases</string>
+    <string name="title_advanced_import_aliases_new">Novos alias: %1$s</string>
     <string name="title_create_folder">Criar pasta</string>
     <string name="title_create_folder_name">Nome da pasta</string>
     <string name="title_create_folder_parent">Pasta principal</string>

@@ -495,6 +495,8 @@ Jo sille de measte opsjes net nedich hawwe en omdat guon opsjes frij spesifyk bi
     <string name="title_advanced_open_safe">Allinnich befeilige ferbiningen iepenje</string>
     <string name="title_advanced_http_redirect">Ferbiningsomlieding tastean</string>
     <string name="title_advanced_bouncy_castle">Brûk de feilige socketprovider fan Bouncy Castle (JSSE)</string>
+    <string name="title_advanced_bouncy_castle_remark">Dit ynskeakelje kin liede ta ferbiningsproblemen</string>
+    <string name="title_advanced_pq_only">Allinnich Post Quantum-fersifering</string>
     <string name="title_advanced_local_network">Lokale netwurkrjochten</string>
     <string name="title_advanced_manage_connectivity">Konnektiviteit beheare</string>
     <string name="title_advanced_caption_general">Algemien</string>
@@ -572,7 +574,7 @@ Jo sille de measte opsjes net nedich hawwe en omdat guon opsjes frij spesifyk bi
     <string name="title_advanced_distinguish_contacts">Understreekje de ôfstjoerder wannear de ôfstjoerder bekend is as lokaal ‘oan’-kontakt</string>
     <string name="title_advanced_show_recipients">Untfangers yn berjochtkop toane</string>
     <string name="title_advanced_reverse_addresses">Untfanger foar ferstjoerde berjochten toane</string>
-    <string name="title_advanced_reverse_always" comment="title_advanced_reverse_always Title for sub option &quot;(Show recipient for sent messages) In all folders&quot;">Yn alle mappen</string>
+    <string name="title_advanced_reverse_always">Yn alle mappen</string>
     <string name="title_advanced_font_size_sender">Tekstgrutte ôfstjoerder</string>
     <string name="title_advanced_sender_ellipsize">Wannear nedich, de ôfstjoerder ynkoartsje</string>
     <string name="title_advanced_subject_top">Underwerp boppe ôfstjoerder toane</string>
@@ -847,6 +849,7 @@ De standert fersiferingsmetoade (PGP of S/MIME) wurdt per identiteit bewarre nei
     <string name="title_advanced_cleanup_attachments">Bylagen fan âlde berjochten fuortsmite</string>
     <string name="title_advanced_cleanup">Skjinmeitsje</string>
     <string name="title_advanced_google_backup">Gegevensback-up fan Android brûke</string>
+    <string name="title_advanced_google_backup_remark">Reservekopyen wurde allinnich útfierd as it apparaat befeilige is mei in beskoattelskerm</string>
     <string name="title_advanced_app">App-ynstellingen</string>
     <string name="title_advanced_more">Mear opsjes</string>
     <string name="title_advanced_main_log">Haadlochboek</string>
@@ -976,6 +979,8 @@ De standert fersiferingsmetoade (PGP of S/MIME) wurdt per identiteit bewarre nei
     <string name="title_advanced_edit_name">Namme bewurkje</string>
     <string name="title_advanced_create_alias">Alias oanmeitsje</string>
     <string name="title_advanced_create_alias_remark">In in protte gefallen moat in aliasadres earst ferifiearre wurde fia de website van de e-mailprovider</string>
+    <string name="title_advanced_import_aliases">Aliassen ymportearje</string>
+    <string name="title_advanced_import_aliases_new">Nije aliassen: %1$s</string>
     <string name="title_create_folder">Map oanmeitsje</string>
     <string name="title_create_folder_name">Mapnamme</string>
     <string name="title_create_folder_parent">Boppelizzende map</string>

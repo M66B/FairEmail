@@ -607,7 +607,7 @@
     <string name="title_advanced_distinguish_contacts">Підкреслювати відправника, коли відправник збережений в додатку як отримувач</string>
     <string name="title_advanced_show_recipients">Показувати отримувачів в заголовку повідомлення</string>
     <string name="title_advanced_reverse_addresses">Показувати одержувача для надісланих повідомлень</string>
-    <string name="title_advanced_reverse_always" comment="title_advanced_reverse_always Title for sub option &quot;(Show recipient for sent messages) In all folders&quot;">У всіх теках</string>
+    <string name="title_advanced_reverse_always">У всіх теках</string>
     <string name="title_advanced_font_size_sender">Розмір тексту в полі «Відправник»</string>
     <string name="title_advanced_sender_ellipsize">За потребою скоротити ім\'я відправника</string>
     <string name="title_advanced_subject_top">Показувати тему листа над відправником</string>
