@@ -3579,6 +3579,9 @@ class Core {
                                     Log.w(ex);
                                 }
 
+                            if (!account.leave_on_server && account.client_delete)
+                                imessage.setFlag(Flags.Flag.DELETED, true);
+
                             continue;
                         }
 
