@@ -479,8 +479,8 @@ public abstract class SimpleTask<T> implements LifecycleObserver {
         return name +
                 " elapsed=" + (started == 0 ? null : elapsed / 1000) +
                 " done=" + (future == null ? null : future.isDone()) +
-                " cancelled=" + (future == null ? null : future.isCancelled() +
-                " state=" + state);
+                " cancelled=" + (future == null ? null : future.isCancelled()) +
+                " state=" + state;
     }
 
     static int getCount() {
