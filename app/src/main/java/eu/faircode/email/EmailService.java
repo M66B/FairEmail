@@ -515,8 +515,14 @@ public class EmailService implements AutoCloseable {
             boolean bc = prefs.getBoolean("bouncy_castle", false);
             boolean fips = prefs.getBoolean("bc_fips", false);
             boolean pqonly = prefs.getBoolean("bc_pq_only", false);
-            if (host.endsWith(".gmail.com"))
+
+            // Prevent "internal_error(80) invalid key: key generator locked to ML-KEM-768"
+            if (host.endsWith(".gmail.com") ||
+                    host.endsWith(".strato.de") ||
+                    host.endsWith(".migadu.com") ||
+                    "posteo.de".equals(host))
                 bc = false;
+
             factory = new SSLSocketFactoryService(
                     context, host, port, insecure, dane,
                     ssl_harden, strict, cert_strict, cert_transparency, check_names,
