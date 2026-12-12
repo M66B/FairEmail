@@ -184,6 +184,41 @@ public class TextHelper {
         return sb.toString();
     }
 
+    static boolean hasLetterOrDigit(String text) {
+        for (int i = 0; i < text.length(); ) {
+            int codepoint = text.codePointAt(i);
+            int next = i + Character.charCount(codepoint);
+
+            // Keycap emoji begin with a digit, e.g. 1 + variation selector + keycap.
+            if (Character.isDigit(codepoint)) {
+                int afterDigit = next;
+                if (afterDigit < text.length() && text.charAt(afterDigit) == '\uFE0F')
+                    afterDigit++;
+                if (afterDigit < text.length() && text.charAt(afterDigit) == '\u20E3') {
+                    i = afterDigit + 1;
+                    continue;
+                }
+            }
+
+            // The information symbol is a Unicode letter, but is used as an icon.
+            if (codepoint == 0x2139) {
+                i = next;
+                continue;
+            }
+
+            // A variation selector marks the preceding character for emoji display.
+            if (next < text.length() && text.charAt(next) == '\uFE0F') {
+                i = next + 1;
+                continue;
+            }
+
+            if (Character.isLetterOrDigit(codepoint))
+                return true;
+            i = next;
+        }
+        return false;
+    }
+
     static String normalizeNotification(Context context, String text) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         boolean notify_transliterate = prefs.getBoolean("notify_transliterate", false);
