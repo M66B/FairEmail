@@ -818,8 +818,7 @@ openssl pkcs12 -export -legacy -in certbag.pem &gt;legacy.p12</code></pre>
 <ul>
 <li><em>No certificate found matching targetContraints</em>: this likely means you are using an old version of FairEmail</li>
 <li><em>unable to find valid certification path to requested target</em>: basically this means one or more intermediate or root certificates were not found</li>
-<li><em>Private key does not match any encryption keys</em> or <em>This message cannot be decrypted with the selected key</em>: the selected key cannot be used to decrypt the message, probably because it is the incorrect key</li>
-<li><em>An RSA key cannot be used for key agreement</em>: an RSA key was selected, but the messages uses ECDH</li>
+<li><em>Private key does not match any encryption keys</em>: the selected key cannot be used to decrypt the message, probably because it is the incorrect key</li>
 <li><em>No private key</em>: no certificate was selected or no certificate was available in the Android keystore</li>
 <li><em>Memory allocation failed</em>: Android supports keys up to 4096 bits only (Android <a href="https://issuetracker.google.com/issues/199605614">issue 199605614</a>)</li>
 <li><em>message-digest attribute value does not match calculated value</em>: the signature doesn’t match the message, possibly because the message was changed, or because an incorrect or key was used</li>
