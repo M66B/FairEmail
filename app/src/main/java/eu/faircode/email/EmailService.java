@@ -65,6 +65,7 @@ import java.net.UnknownHostException;
 import java.security.GeneralSecurityException;
 import java.security.KeyStore;
 import java.security.PrivateKey;
+import java.security.Provider;
 import java.security.Security;
 import java.security.cert.CertPathValidatorException;
 import java.security.cert.CertificateException;
@@ -1222,6 +1223,10 @@ public class EmailService implements AutoCloseable {
             this.chain = chain;
             this.trustedFingerprint = fingerprint;
 
+            Provider provider = null;
+            if (bc)
+                provider = new BouncyCastleJsseProvider(fips);
+
             TrustManager[] tms = SSLHelper.getTrustManagers(
                     context, server, port, secure, dane, cert_strict, cert_transparency, check_names, trustedFingerprint,
                     new SSLHelper.ITrust() {
@@ -1240,7 +1245,12 @@ public class EmailService implements AutoCloseable {
                     ks.load(null, new char[0]);
                     ks.setKeyEntry(server, key, new char[0], chain);
 
-                    KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+                    KeyManagerFactory kmf = (bc
+                            ? KeyManagerFactory.getInstance("PKIX", provider)
+                            : KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()));
+                    Log.i("Client certificate" +
+                            " provider=" + kmf.getProvider().getName() +
+                            " algorithm=" + kmf.getAlgorithm());
                     kmf.init(ks, new char[0]);
                     km = kmf.getKeyManagers();
 
@@ -1255,7 +1265,7 @@ public class EmailService implements AutoCloseable {
             SSLContext sslContext;
             String protocol = (insecure ? "SSL" : "TLS");
             if (bc)
-                sslContext = SSLContext.getInstance(protocol, new BouncyCastleJsseProvider(fips));
+                sslContext = SSLContext.getInstance(protocol, provider);
             else
                 sslContext = SSLContext.getInstance(protocol);
             Log.i("Using protocol=" + protocol + " bc=" + bc + " FIPS=" + fips);
@@ -1303,6 +1313,15 @@ public class EmailService implements AutoCloseable {
         private Socket configure(Socket socket) throws SocketException {
             if (socket instanceof SSLSocket) {
                 SSLSocket sslSocket = (SSLSocket) socket;
+                sslSocket.addHandshakeCompletedListener(event -> {
+                    try {
+                        java.security.cert.Certificate[] sent = event.getLocalCertificates();
+                        Log.i("TLS handshake protocol=" + event.getSession().getProtocol()
+                                + " client certificates=" + (sent == null ? 0 : sent.length));
+                    } catch (Throwable ex) {
+                        Log.e(ex);
+                    }
+                });
 
                 if (!secure) {
                     Log.i("SSL insecure");
