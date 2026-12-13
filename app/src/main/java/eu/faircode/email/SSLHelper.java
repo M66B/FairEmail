@@ -20,9 +20,11 @@ package eu.faircode.email;
 */
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
+import androidx.preference.PreferenceManager;
 
 import com.appmattus.certificatetransparency.CTLogger;
 import com.appmattus.certificatetransparency.CTTrustManagerBuilder;
@@ -197,6 +199,16 @@ public class SSLHelper {
 
     static boolean customTrustManager() {
         return true;
+    }
+
+    static void checkKeyError(Context context, Throwable ex) {
+        // This seems to happen when using specific VPN services
+        // internal_error(80) invalid key: key generator locked to ML-KEM-768
+        if (ex.getMessage() != null && ex.getMessage().contains("key generator locked to")) {
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+            prefs.edit().putBoolean("bouncy_castle", false).apply();
+        } else if (ex.getCause() != null)
+            checkKeyError(context, ex.getCause());
     }
 
     private static boolean matches(X509Certificate certificate, @NonNull String trustedFingerprint) {
