@@ -148,7 +148,9 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.bottomnavigation.LabelVisibilityMode;
 import com.google.android.material.snackbar.Snackbar;
 
+import org.bouncycastle.asn1.ASN1Encodable;
 import org.bouncycastle.asn1.ASN1ObjectIdentifier;
+import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
 import org.bouncycastle.cert.jcajce.JcaCertStore;
 import org.bouncycastle.cms.CMSAlgorithm;
 import org.bouncycastle.cms.CMSEnvelopedData;
@@ -163,6 +165,7 @@ import org.bouncycastle.cms.jcajce.JcaSignerInfoGeneratorBuilder;
 import org.bouncycastle.cms.jcajce.JceCMSContentEncryptorBuilder;
 import org.bouncycastle.cms.jcajce.JceKeyAgreeRecipientInfoGenerator;
 import org.bouncycastle.cms.jcajce.JceKeyTransRecipientInfoGenerator;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.bouncycastle.operator.ContentSigner;
 import org.bouncycastle.operator.DigestCalculatorProvider;
 import org.bouncycastle.operator.OperatorCreationException;
@@ -195,9 +198,15 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.InvalidKeyException;
 import java.security.KeyFactory;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
 import java.security.PrivateKey;
+import java.security.Provider;
+import java.security.PublicKey;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
+import java.security.interfaces.ECPublicKey;
+import java.security.spec.ECGenParameterSpec;
 import java.text.Collator;
 import java.text.DateFormat;
 import java.text.NumberFormat;
@@ -4464,6 +4473,45 @@ public class FragmentCompose extends FragmentBase {
         }.serial().execute(this, args, "compose:pgp");
     }
 
+    private static boolean canEncryptSmime(X509Certificate certificate) {
+        PublicKey key = certificate.getPublicKey();
+        if ("RSA".equals(key.getAlgorithm()))
+            return true;
+        if (!(key instanceof ECPublicKey))
+            return false;
+
+        boolean[] usage = certificate.getKeyUsage();
+        return (usage == null || (usage.length > 4 && usage[4])); // keyAgreement
+    }
+
+    // openssl ecparam -name secp384r1 -genkey -out ecdsa.key
+    // openssl req -new -x509 -days 365 -key ecdsa.key -sha256 -out ecdsa.crt
+    // openssl pkcs12 -export -out ecdsa.pfx -inkey ecdsa.key -in ecdsa.crt
+    private static RecipientInfoGenerator createSmimeKeyAgreementRecipient(
+            X509Certificate certificate, ECPublicKey publicKey, ASN1ObjectIdentifier wrapOID, Provider provider)
+            throws GeneralSecurityException {
+        SubjectPublicKeyInfo keyInfo = SubjectPublicKeyInfo.getInstance(publicKey.getEncoded());
+        ASN1Encodable parameters = keyInfo.getAlgorithm().getParameters();
+        if (!(parameters instanceof ASN1ObjectIdentifier))
+            throw new InvalidKeyException("S/MIME key agreement requires a named elliptic curve");
+
+        int bits = publicKey.getParams().getCurve().getField().getFieldSize();
+        ASN1ObjectIdentifier agreementOID = CMSAlgorithm.ECDH_SHA256KDF;
+        if (bits >= 512)
+            agreementOID = CMSAlgorithm.ECDH_SHA512KDF;
+        else if (bits >= 384)
+            agreementOID = CMSAlgorithm.ECDH_SHA384KDF;
+
+        // CMS uses ephemeral-static ECDH. The sender's signing key is not used here.
+        KeyPairGenerator generator = KeyPairGenerator.getInstance("EC", provider);
+        generator.initialize(new ECGenParameterSpec(((ASN1ObjectIdentifier) parameters).getId()));
+        KeyPair ephemeral = generator.generateKeyPair();
+        return new JceKeyAgreeRecipientInfoGenerator(
+                agreementOID, ephemeral.getPrivate(), ephemeral.getPublic(), wrapOID)
+                .setProvider(provider)
+                .addRecipient(certificate);
+    }
+
     private void onSmime(Bundle args, final int action, final Bundle extras) {
         new SimpleTask<Void>() {
             @Override
@@ -4749,7 +4797,7 @@ public class FragmentCompose extends FragmentBase {
                         for (EntityCertificate acertificate : acertificates) {
                             X509Certificate cert = acertificate.getCertificate();
                             Log.i("S/MIME " + email + " sign algo=" + cert.getSigAlgName() + " " + cert.getSigAlgOID());
-                            if (sign ? !SmimeHelper.match(privkey, cert) : !"RSA".equals(cert.getPublicKey().getAlgorithm()))
+                            if (!canEncryptSmime(cert))
                                 continue;
                             try {
                                 cert.checkValidity();
@@ -4773,7 +4821,7 @@ public class FragmentCompose extends FragmentBase {
                 }
 
                 // Allow sender to decrypt own message
-                if (own && chain != null && SmimeHelper.match(privkey, chain[0]))
+                if (own && chain != null && canEncryptSmime(chain[0]))
                     certs.add(chain[0]);
 
                 if (!EntityMessage.SMIME_ENCRYPTONLY.equals(type)) {
@@ -4798,59 +4846,51 @@ public class FragmentCompose extends FragmentBase {
                 }
 
                 // Encrypt
-                CMSEnvelopedDataGenerator cmsEnvelopedDataGenerator = new CMSEnvelopedDataGenerator();
-                if (privkey != null && "EC".equals(privkey.getAlgorithm())) {
-                    // openssl ecparam -name secp384r1 -genkey -out ecdsa.key
-                    // openssl req -new -x509 -days 365 -key ecdsa.key -sha256 -out ecdsa.crt
-                    // openssl pkcs12 -export -out ecdsa.pfx -inkey ecdsa.key -in ecdsa.crt
-                    // https://datatracker.ietf.org/doc/html/draft-ietf-smime-3278bis
-                    JceKeyAgreeRecipientInfoGenerator gen = new JceKeyAgreeRecipientInfoGenerator(
-                            CMSAlgorithm.ECCDH_SHA256KDF,
-                            privkey,
-                            chain[0].getPublicKey(),
-                            CMSAlgorithm.AES128_WRAP);
-                    for (X509Certificate cert : certs)
-                        if (SmimeHelper.match(privkey, cert))
-                            gen.addRecipient(cert);
-                    cmsEnvelopedDataGenerator.addRecipientInfoGenerator(gen);
-                    // https://security.stackexchange.com/a/53960
-                    // https://stackoverflow.com/questions/7073319/
-                    // throw new IllegalArgumentException("ECDSA cannot be used for encryption");
-                } else {
-                    for (X509Certificate cert : certs) {
-                        RecipientInfoGenerator gen = new JceKeyTransRecipientInfoGenerator(cert);
-                        cmsEnvelopedDataGenerator.addRecipientInfoGenerator(gen);
-                    }
-                }
-
-                File einput = new File(tmp, draft.id + ".smime_encrypt");
-                try (FileOutputStream fos = new FileOutputStream(einput)) {
-                    imessage.writeTo(fos);
-                }
-                CMSTypedData msg = new CMSProcessableFile(einput);
-
                 ASN1ObjectIdentifier encryptionOID;
+                ASN1ObjectIdentifier wrapOID;
                 String encryptAlgorithm = prefs.getString("encrypt_algo_smime", "AES-128");
                 switch (encryptAlgorithm) {
-                    case "AES-128":
-                        encryptionOID = CMSAlgorithm.AES128_CBC;
-                        break;
                     case "AES-192":
                         encryptionOID = CMSAlgorithm.AES192_CBC;
+                        wrapOID = CMSAlgorithm.AES192_WRAP;
                         break;
                     case "AES-256":
                         encryptionOID = CMSAlgorithm.AES256_CBC;
+                        wrapOID = CMSAlgorithm.AES256_WRAP;
                         break;
                     default:
                         encryptionOID = CMSAlgorithm.AES128_CBC;
+                        wrapOID = CMSAlgorithm.AES128_WRAP;
                 }
                 Log.i("S/MIME selected encryption algo=" + encryptAlgorithm + " OID=" + encryptionOID);
 
-                OutputEncryptor encryptor = new JceCMSContentEncryptorBuilder(encryptionOID)
-                        //.setEnableSha256HKdf(true)
-                        .build();
-                CMSEnvelopedData cmsEnvelopedData = cmsEnvelopedDataGenerator
-                        .generate(msg, encryptor);
+                CMSEnvelopedDataGenerator generator = new CMSEnvelopedDataGenerator();
+                Provider agreementProvider = null;
+                for (X509Certificate cert : certs) {
+                    PublicKey publicKey = cert.getPublicKey();
+                    RecipientInfoGenerator recipient;
+                    if (publicKey instanceof ECPublicKey) {
+                        if (agreementProvider == null)
+                            agreementProvider = new BouncyCastleProvider();
+                        recipient = createSmimeKeyAgreementRecipient(
+                                cert, (ECPublicKey) publicKey, wrapOID, agreementProvider);
+                    } else
+                        recipient = new JceKeyTransRecipientInfoGenerator(cert);
+                    generator.addRecipientInfoGenerator(recipient);
+                }
+
+                CMSEnvelopedData cmsEnvelopedData;
+                File einput = new File(tmp, draft.id + ".smime_encrypt");
+                try {
+                    try (FileOutputStream fos = new FileOutputStream(einput)) {
+                        imessage.writeTo(fos);
+                    }
+                    CMSTypedData msg = new CMSProcessableFile(einput);
+                    OutputEncryptor encryptor = new JceCMSContentEncryptorBuilder(encryptionOID).build();
+                    cmsEnvelopedData = generator.generate(msg, encryptor);
+                } finally {
+                    Helper.secureDelete(einput);
+                }
 
                 EntityAttachment attachment = new EntityAttachment();
                 attachment.message = draft.id;
@@ -4865,8 +4905,6 @@ public class FragmentCompose extends FragmentBase {
                 try (OutputStream os = new FileOutputStream(encrypted)) {
                     cmsEnvelopedData.toASN1Structure().encodeTo(os);
                 }
-
-                Helper.secureDelete(einput);
 
                 db.attachment().setDownloaded(attachment.id, encrypted.length());
 
