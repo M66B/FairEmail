@@ -171,7 +171,6 @@ import org.bouncycastle.asn1.BEROctetStringGenerator;
 import org.bouncycastle.asn1.BERSequenceGenerator;
 import org.bouncycastle.asn1.BERSet;
 import org.bouncycastle.asn1.BERTags;
-import org.bouncycastle.asn1.DEROctetString;
 import org.bouncycastle.asn1.DERSequence;
 import org.bouncycastle.asn1.DERTaggedObject;
 import org.bouncycastle.asn1.cms.Attribute;
@@ -182,7 +181,6 @@ import org.bouncycastle.asn1.cms.ContentInfoParser;
 import org.bouncycastle.asn1.cms.Time;
 import org.bouncycastle.asn1.cms.ecc.ECCCMSSharedInfo;
 import org.bouncycastle.asn1.nist.NISTObjectIdentifiers;
-import org.bouncycastle.asn1.pkcs.PKCSObjectIdentifiers;
 import org.bouncycastle.asn1.sec.SECObjectIdentifiers;
 import org.bouncycastle.asn1.x509.AlgorithmIdentifier;
 import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
@@ -285,9 +283,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.function.Consumer;
 
-import javax.crypto.Cipher;
 import javax.crypto.KeyAgreement;
-import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import javax.mail.Address;
 import javax.mail.MessageRemovedException;
@@ -10906,8 +10902,7 @@ public class FragmentMessages extends FragmentBase
                                         recipientInfo = recipientStore.get(new JceKeyAgreeRecipientId(chain[0]));
                                     if (recipientInfo != null) {
                                         try {
-                                            Recipient recipient = createRecipient(recipientInfo, authEnveloped, privkey,
-                                                    chain[0], normalized != null);
+                                            Recipient recipient = createRecipient(recipientInfo, authEnveloped, privkey, chain[0]);
                                             try (InputStream is = recipientInfo.getContentStream(recipient).getContentStream()) {
                                                 decodeMessage(context, is, message, args);
                                             }
@@ -10927,8 +10922,7 @@ public class FragmentMessages extends FragmentBase
                                     if (count < list.size()) {
                                         RecipientInformation recipientInfo = list.get(count);
                                         try {
-                                            Recipient recipient = createRecipient(recipientInfo, authEnveloped, privkey,
-                                                    chain[0], normalized != null);
+                                            Recipient recipient = createRecipient(recipientInfo, authEnveloped, privkey, chain[0]);
                                             try (InputStream is = recipientInfo.getContentStream(recipient).getContentStream()) {
                                                 decodeMessage(context, is, message, args);
                                             }
@@ -11382,8 +11376,7 @@ public class FragmentMessages extends FragmentBase
             }
 
             private static Recipient createRecipient(RecipientInformation info, boolean authEnveloped,
-                                                     PrivateKey privateKey, X509Certificate certificate,
-                                                     boolean normalizedRecipients) throws CMSException {
+                                                     PrivateKey privateKey, X509Certificate certificate) throws CMSException {
                 if (info instanceof KeyTransRecipientInformation)
                     return (authEnveloped
                             ? new JceKeyTransAuthEnvelopedRecipient(privateKey)
@@ -11395,15 +11388,11 @@ public class FragmentMessages extends FragmentBase
                     boolean ec = (publicKey != null
                             && X9ObjectIdentifiers.id_ecPublicKey.equals(publicKey.getAlgorithm().getAlgorithm()));
 
-                    String agreementOid = info.getKeyEncryptionAlgOID();
-                    boolean standard = SECObjectIdentifiers.dhSinglePass_stdDH_sha384kdf_scheme.getId().equals(agreementOid);
-                    boolean apple = normalizedRecipients
-                            && X9ObjectIdentifiers.dhSinglePass_stdDH_sha1kdf_scheme.getId().equals(agreementOid);
-
                     JceKeyAgreeRecipient recipient;
                     if (!authEnveloped && ec && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-                            && privateKey.getFormat() == null && (standard || apple)) {
-                        recipient = createAndroidEcdhRecipient(privateKey, apple);
+                            && privateKey.getFormat() == null
+                            && SECObjectIdentifiers.dhSinglePass_stdDH_sha384kdf_scheme.getId().equals(info.getKeyEncryptionAlgOID())) {
+                        recipient = createAndroidEcdhRecipient(privateKey);
                     } else {
                         recipient = (authEnveloped
                                 ? new JceKeyAgreeAuthEnvelopedRecipient(privateKey)
@@ -11419,7 +11408,7 @@ public class FragmentMessages extends FragmentBase
                 throw new CMSException("Unsupported recipient type: " + info.getClass().getName());
             }
 
-            private static JceKeyAgreeEnvelopedRecipient createAndroidEcdhRecipient(PrivateKey privateKey, boolean apple) {
+            private static JceKeyAgreeEnvelopedRecipient createAndroidEcdhRecipient(PrivateKey privateKey) {
                 return new JceKeyAgreeEnvelopedRecipient(privateKey) {
                     @Override
                     protected Key extractSecretKey(AlgorithmIdentifier keyEncryptionAlgorithm,
@@ -11428,14 +11417,12 @@ public class FragmentMessages extends FragmentBase
                                                    ASN1OctetString userKeyingMaterial,
                                                    byte[] encryptedContentEncryptionKey) throws CMSException {
                         AlgorithmIdentifier wrap = AlgorithmIdentifier.getInstance(keyEncryptionAlgorithm.getParameters());
-                        int wrapKeySize = (apple ? 0 : getAesWrapKeySize(wrap));
-                        byte[] appleIv = (apple ? getAppleWrapIv(wrap, contentEncryptionAlgorithm,
-                                userKeyingMaterial, encryptedContentEncryptionKey) : null);
+                        int wrapKeySize = getAesWrapKeySize(wrap);
                         String wrapOid = (wrap == null ? "missing" : wrap.getAlgorithm().getId());
                         ASN1Encodable parameters = (wrap == null ? null : wrap.getParameters());
                         Log.i("S/MIME ECDH key wrap oid=" + wrapOid +
                                 " parameters=" + (parameters == null ? "absent" : parameters.getClass().getSimpleName()));
-                        if (wrapKeySize == 0 && appleIv == null) {
+                        if (wrapKeySize == 0) {
                             Log.w("S/MIME Android Keystore ECDH has no implementation for this key-wrap identifier");
                             return super.extractSecretKey(keyEncryptionAlgorithm, contentEncryptionAlgorithm,
                                     senderKey, userKeyingMaterial, encryptedContentEncryptionKey);
@@ -11449,10 +11436,6 @@ public class FragmentMessages extends FragmentBase
                             agreement.doPhase(sender, true);
                             byte[] secret = agreement.generateSecret();
                             try {
-                                if (appleIv != null)
-                                    return unwrapAppleContentKey(secret, userKeyingMaterial, appleIv,
-                                            encryptedContentEncryptionKey);
-
                                 ECCCMSSharedInfo sharedInfo = new ECCCMSSharedInfo(wrap,
                                         userKeyingMaterial == null ? null : userKeyingMaterial.getOctets(),
                                         Pack.intToBigEndian(wrapKeySize));
@@ -11473,59 +11456,6 @@ public class FragmentMessages extends FragmentBase
                         }
                     }
                 };
-            }
-
-            private static byte[] getAppleWrapIv(AlgorithmIdentifier wrap, AlgorithmIdentifier content,
-                                                 ASN1OctetString ukm, byte[] wrappedKey) {
-                if (wrap == null || !PKCSObjectIdentifiers.des_EDE3_CBC.equals(wrap.getAlgorithm())
-                        || !NISTObjectIdentifiers.id_aes256_CBC.equals(content.getAlgorithm())
-                        || ukm == null || ukm.getOctets().length != 8 || wrappedKey.length != 40
-                        || !(wrap.getParameters() instanceof ASN1OctetString))
-                    return null;
-                byte[] iv = ((ASN1OctetString) wrap.getParameters()).getOctets();
-                return (iv.length == 8 ? iv : null);
-            }
-
-            private static Key unwrapAppleContentKey(byte[] secret, ASN1OctetString ukm, byte[] iv,
-                                                     byte[] wrappedKey)
-                    throws GeneralSecurityException, IOException, CMSException {
-                // Apple's cmspubkey.c ECC_CMS_SharedInfoTemplate omits AlgorithmIdentifier.
-                ASN1EncodableVector fields = new ASN1EncodableVector(2);
-                fields.add(new DERTaggedObject(true, 0, ukm));
-                fields.add(new DERTaggedObject(true, 2, new DEROctetString(Pack.intToBigEndian(192))));
-                byte[] sharedInfo = new DERSequence(fields).getEncoded(ASN1Encoding.DER);
-                byte[] kek = deriveAppleWrapKey(secret, sharedInfo);
-                try {
-                    Cipher cipher = Cipher.getInstance("DESede/CBC/PKCS5Padding");
-                    cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(kek, "DESede"), new IvParameterSpec(iv));
-                    byte[] contentKey = cipher.doFinal(wrappedKey);
-                    try {
-                        if (contentKey.length != 32)
-                            throw new CMSException("Invalid Apple S/MIME content key length");
-                        return new SecretKeySpec(contentKey, "AES");
-                    } finally {
-                        Arrays.fill(contentKey, (byte) 0);
-                    }
-                } finally {
-                    Arrays.fill(kek, (byte) 0);
-                }
-            }
-
-            private static byte[] deriveAppleWrapKey(byte[] secret, byte[] sharedInfo)
-                    throws GeneralSecurityException {
-                MessageDigest digest = MessageDigest.getInstance("SHA-1");
-                byte[] kek = new byte[24];
-                int offset = 0;
-                for (int counter = 1; offset < kek.length; counter++) {
-                    digest.update(secret);
-                    digest.update(Pack.intToBigEndian(counter));
-                    byte[] block = digest.digest(sharedInfo);
-                    int length = Math.min(block.length, kek.length - offset);
-                    System.arraycopy(block, 0, kek, offset, length);
-                    Arrays.fill(block, (byte) 0);
-                    offset += length;
-                }
-                return kek;
             }
 
             private static int getAesWrapKeySize(AlgorithmIdentifier wrap) {
