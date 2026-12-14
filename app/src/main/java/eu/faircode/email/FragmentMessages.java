@@ -152,13 +152,27 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 
+import org.bouncycastle.asn1.ASN1BitString;
 import org.bouncycastle.asn1.ASN1Encodable;
+import org.bouncycastle.asn1.ASN1EncodableVector;
 import org.bouncycastle.asn1.ASN1Encoding;
+import org.bouncycastle.asn1.ASN1Integer;
 import org.bouncycastle.asn1.ASN1Null;
 import org.bouncycastle.asn1.ASN1ObjectIdentifier;
 import org.bouncycastle.asn1.ASN1OctetString;
+import org.bouncycastle.asn1.ASN1OctetStringParser;
+import org.bouncycastle.asn1.ASN1Sequence;
 import org.bouncycastle.asn1.ASN1SequenceParser;
+import org.bouncycastle.asn1.ASN1SetParser;
 import org.bouncycastle.asn1.ASN1StreamParser;
+import org.bouncycastle.asn1.ASN1TaggedObject;
+import org.bouncycastle.asn1.ASN1TaggedObjectParser;
+import org.bouncycastle.asn1.BEROctetStringGenerator;
+import org.bouncycastle.asn1.BERSequenceGenerator;
+import org.bouncycastle.asn1.BERSet;
+import org.bouncycastle.asn1.BERTags;
+import org.bouncycastle.asn1.DERSequence;
+import org.bouncycastle.asn1.DERTaggedObject;
 import org.bouncycastle.asn1.cms.Attribute;
 import org.bouncycastle.asn1.cms.AttributeTable;
 import org.bouncycastle.asn1.cms.CMSAttributes;
@@ -202,6 +216,7 @@ import org.bouncycastle.cms.jcajce.JceKeyTransRecipientId;
 import org.bouncycastle.operator.DefaultAlgorithmNameFinder;
 import org.bouncycastle.util.Pack;
 import org.bouncycastle.util.Store;
+import org.bouncycastle.util.io.Streams;
 import org.json.JSONException;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -10792,129 +10807,150 @@ public class FragmentMessages extends FragmentBase
                     if (!envelopedData && !authEnveloped)
                         throw new CMSException("Unsupported encrypted CMS content type: " + contentType);
 
-                    int count = -1;
-                    boolean decoded = false;
-                    Throwable last = null;
-                    while (!decoded)
-                        try (FileInputStream fis = new FileInputStream(input)) {
-                            // AuthEnvelopedData uses an AEAD-capable parser and recipient.
-                            RecipientInformationStore recipientStore;
-                            AlgorithmIdentifier contentAlgorithm;
-                            String contentAlgorithmOid;
-                            String parserClass;
+                    File normalized = null;
+                    try {
+                        int count = -1;
+                        boolean decoded = false;
+                        Throwable last = null;
+                        while (!decoded)
+                            try (FileInputStream fis = new FileInputStream(normalized == null ? input : normalized)) {
+                                // AuthEnvelopedData uses an AEAD-capable parser and recipient.
+                                RecipientInformationStore recipientStore;
+                                AlgorithmIdentifier contentAlgorithm;
+                                String contentAlgorithmOid;
+                                String parserClass;
 
-                            if (authEnveloped) {
-                                CMSAuthEnvelopedDataParser parser = new CMSAuthEnvelopedDataParser(fis);
-                                recipientStore = parser.getRecipientInfos();
-                                contentAlgorithm = parser.getEncryptionAlgOID();
-                                contentAlgorithmOid = parser.getEncAlgOID();
-                                parserClass = parser.getClass().getName();
-                            } else {
-                                CMSEnvelopedDataParser parser = new CMSEnvelopedDataParser(fis);
-                                recipientStore = parser.getRecipientInfos();
-                                contentAlgorithm = parser.getContentEncryptionAlgorithm();
-                                contentAlgorithmOid = parser.getEncryptionAlgOID();
-                                parserClass = parser.getClass().getName();
-                            }
+                                if (authEnveloped) {
+                                    CMSAuthEnvelopedDataParser parser = new CMSAuthEnvelopedDataParser(fis);
+                                    recipientStore = parser.getRecipientInfos();
+                                    contentAlgorithm = parser.getEncryptionAlgOID();
+                                    contentAlgorithmOid = parser.getEncAlgOID();
+                                    parserClass = parser.getClass().getName();
+                                } else {
+                                    CMSEnvelopedDataParser parser;
+                                    try {
+                                        parser = new CMSEnvelopedDataParser(fis);
+                                    } catch (CMSException | ClassCastException ex) {
+                                        if (normalized != null)
+                                            throw ex;
+                                        try {
+                                            normalized = normalizeKeyAgreeRecipients(input, context.getCacheDir());
+                                        } catch (IOException | CMSException | RuntimeException normalizationError) {
+                                            ex.addSuppressed(normalizationError);
+                                            throw ex;
+                                        }
+                                        if (normalized == null)
+                                            throw ex;
+                                        continue;
+                                    }
+                                    recipientStore = parser.getRecipientInfos();
+                                    contentAlgorithm = parser.getContentEncryptionAlgorithm();
+                                    contentAlgorithmOid = parser.getEncryptionAlgOID();
+                                    parserClass = parser.getClass().getName();
+                                }
 
-                            // Get recipient info
-                            Collection<RecipientInformation> recipients =
-                                    recipientStore.getRecipients(); // KeyTrans, KeyAgree, or another recipient type
+                                // Get recipient info
+                                Collection<RecipientInformation> recipients =
+                                        recipientStore.getRecipients(); // KeyTrans, KeyAgree, or another recipient type
 
-                            EntityLog.log(context, "s/mime private key" +
-                                    " algo=" + privkey.getAlgorithm() +
-                                    " serial=" + chain[0].getSerialNumber());
-                            for (RecipientInformation recipientInfo : recipients) {
-                                String algo;
+                                EntityLog.log(context, "s/mime private key" +
+                                        " algo=" + privkey.getAlgorithm() +
+                                        " serial=" + chain[0].getSerialNumber());
+                                for (RecipientInformation recipientInfo : recipients) {
+                                    String algo;
+                                    try {
+                                        DefaultAlgorithmNameFinder af = new DefaultAlgorithmNameFinder();
+                                        algo = af.getAlgorithmName(recipientInfo.getKeyEncryptionAlgorithm());
+                                    } catch (Throwable ex) {
+                                        Log.e(ex);
+                                        algo = recipientInfo.getKeyEncryptionAlgOID();
+                                    }
+                                    String serial = null;
+                                    try {
+                                        RecipientId rid = recipientInfo.getRID();
+                                        if (rid instanceof PKIXRecipientId) {
+                                            BigInteger value = ((PKIXRecipientId) rid).getSerialNumber();
+                                            if (value != null)
+                                                serial = value.toString();
+                                        }
+                                    } catch (Throwable ex) {
+                                        Log.e(ex);
+                                    }
+                                    EntityLog.log(context, "s/mime recipient" +
+                                            " algo=" + algo +
+                                            " serial=" + serial +
+                                            " class=" + recipientInfo.getClass());
+                                }
+
+                                String malgo;
                                 try {
                                     DefaultAlgorithmNameFinder af = new DefaultAlgorithmNameFinder();
-                                    algo = af.getAlgorithmName(recipientInfo.getKeyEncryptionAlgorithm());
+                                    malgo = af.getAlgorithmName(contentAlgorithm);
                                 } catch (Throwable ex) {
                                     Log.e(ex);
-                                    algo = recipientInfo.getKeyEncryptionAlgOID();
+                                    malgo = contentAlgorithmOid;
                                 }
-                                String serial = null;
-                                try {
-                                    RecipientId rid = recipientInfo.getRID();
-                                    if (rid instanceof PKIXRecipientId) {
-                                        BigInteger value = ((PKIXRecipientId) rid).getSerialNumber();
-                                        if (value != null)
-                                            serial = value.toString();
-                                    }
-                                } catch (Throwable ex) {
-                                    Log.e(ex);
-                                }
-                                EntityLog.log(context, "s/mime recipient" +
-                                        " algo=" + algo +
-                                        " serial=" + serial +
-                                        " class=" + recipientInfo.getClass());
-                            }
+                                EntityLog.log(context, "s/mime message" +
+                                        " type=" + contentType +
+                                        " algo=" + malgo +
+                                        " class=" + parserClass);
 
-                            String malgo;
-                            try {
-                                DefaultAlgorithmNameFinder af = new DefaultAlgorithmNameFinder();
-                                malgo = af.getAlgorithmName(contentAlgorithm);
-                            } catch (Throwable ex) {
-                                Log.e(ex);
-                                malgo = contentAlgorithmOid;
-                            }
-                            EntityLog.log(context, "s/mime message" +
-                                    " type=" + contentType +
-                                    " algo=" + malgo +
-                                    " class=" + parserClass);
-
-                            // Find recipient
-                            if (count < 0) {
-                                RecipientInformation recipientInfo = recipientStore.get(new JceKeyTransRecipientId(chain[0]));
-                                if (recipientInfo == null)
-                                    recipientInfo = recipientStore.get(new JceKeyAgreeRecipientId(chain[0]));
-                                if (recipientInfo != null) {
-                                    try {
-                                        Recipient recipient = createRecipient(recipientInfo, authEnveloped, privkey, chain[0]);
-                                        try (InputStream is = recipientInfo.getContentStream(recipient).getContentStream()) {
-                                            decodeMessage(context, is, message, args);
+                                // Find recipient
+                                if (count < 0) {
+                                    RecipientInformation recipientInfo = recipientStore.get(new JceKeyTransRecipientId(chain[0]));
+                                    if (recipientInfo == null)
+                                        recipientInfo = recipientStore.get(new JceKeyAgreeRecipientId(chain[0]));
+                                    if (recipientInfo != null) {
+                                        try {
+                                            Recipient recipient = createRecipient(recipientInfo, authEnveloped, privkey, chain[0]);
+                                            try (InputStream is = recipientInfo.getContentStream(recipient).getContentStream()) {
+                                                decodeMessage(context, is, message, args);
+                                            }
+                                            decoded = true;
+                                            Log.i("Encryption algo=" + malgo);
+                                            args.putString("algo", malgo);
+                                        } catch (CMSException ex) {
+                                            Log.e(ex);
+                                            last = ex;
+                                        } catch (Throwable ex) {
+                                            Log.e(ex);
+                                            last = ex;
                                         }
-                                        decoded = true;
-                                        Log.i("Encryption algo=" + malgo);
-                                        args.putString("algo", malgo);
-                                    } catch (CMSException ex) {
-                                        Log.e(ex);
-                                        last = ex;
-                                    } catch (Throwable ex) {
-                                        Log.e(ex);
-                                        last = ex;
                                     }
-                                }
-                            } else {
-                                List<RecipientInformation> list = new ArrayList<>(recipients);
-                                if (count < list.size()) {
-                                    RecipientInformation recipientInfo = list.get(count);
-                                    try {
-                                        Recipient recipient = createRecipient(recipientInfo, authEnveloped, privkey, chain[0]);
-                                        try (InputStream is = recipientInfo.getContentStream(recipient).getContentStream()) {
-                                            decodeMessage(context, is, message, args);
+                                } else {
+                                    List<RecipientInformation> list = new ArrayList<>(recipients);
+                                    if (count < list.size()) {
+                                        RecipientInformation recipientInfo = list.get(count);
+                                        try {
+                                            Recipient recipient = createRecipient(recipientInfo, authEnveloped, privkey, chain[0]);
+                                            try (InputStream is = recipientInfo.getContentStream(recipient).getContentStream()) {
+                                                decodeMessage(context, is, message, args);
+                                            }
+                                            decoded = true;
+                                        } catch (CMSException ex) {
+                                            Log.e(ex);
+                                            last = ex;
+                                        } catch (Throwable ex) {
+                                            Log.e(ex);
+                                            last = ex;
                                         }
-                                        decoded = true;
-                                    } catch (CMSException ex) {
-                                        Log.e(ex);
-                                        last = ex;
-                                    } catch (Throwable ex) {
-                                        Log.e(ex);
-                                        last = ex;
-                                    }
-                                } else
-                                    break; // out of recipients
+                                    } else
+                                        break; // out of recipients
+                                }
+
+                                count++;
                             }
 
-                            count++;
+                        if (!decoded) {
+                            if (message.identity != null)
+                                db.identity().setIdentitySignKeyAlias(message.identity, null);
+                            String msg = (last == null ? null : last.getMessage());
+                            throw new IllegalArgumentException(context.getString(R.string.title_unknown_key) +
+                                    (TextUtils.isEmpty(msg) ? "" : " (" + msg + ")"));
                         }
-
-                    if (!decoded) {
-                        if (message.identity != null)
-                            db.identity().setIdentitySignKeyAlias(message.identity, null);
-                        String msg = (last == null ? null : last.getMessage());
-                        throw new IllegalArgumentException(context.getString(R.string.title_unknown_key) +
-                                (TextUtils.isEmpty(msg) ? "" : " (" + msg + ")"));
+                    } finally {
+                        if (normalized != null && !normalized.delete())
+                            Log.w("Unable to remove temporary S/MIME message");
                     }
                 }
 
@@ -11150,6 +11186,193 @@ public class FragmentMessages extends FragmentBase
                     ContentInfoParser contentInfo = new ContentInfoParser((ASN1SequenceParser) object);
                     return contentInfo.getContentType();
                 }
+            }
+
+            private static File normalizeKeyAgreeRecipients(File file, File cacheDir)
+                    throws IOException, CMSException {
+                try (InputStream input = new BufferedInputStream(new FileInputStream(file))) {
+                    ASN1StreamParser parser = new ASN1StreamParser(input);
+                    ASN1Encodable object = parser.readObject();
+                    if (!(object instanceof ASN1SequenceParser))
+                        return null;
+
+                    ASN1SequenceParser contentSequence = (ASN1SequenceParser) object;
+                    ContentInfoParser contentInfo = new ContentInfoParser(contentSequence);
+                    if (!CMSObjectIdentifiers.envelopedData.equals(contentInfo.getContentType()))
+                        return null;
+                    ASN1Encodable content = contentInfo.getContent(BERTags.SEQUENCE);
+                    if (!(content instanceof ASN1SequenceParser))
+                        return null;
+
+                    ASN1SequenceParser envelope = (ASN1SequenceParser) content;
+                    ASN1Encodable version = envelope.readObject();
+                    if (!(version instanceof ASN1Integer))
+                        return null;
+
+                    ASN1Encodable originatorInfo = null;
+                    ASN1Encodable recipients = envelope.readObject();
+                    if (recipients instanceof ASN1TaggedObjectParser
+                            && ((ASN1TaggedObjectParser) recipients).hasContextTag(0)) {
+                        originatorInfo = recipients.toASN1Primitive();
+                        recipients = envelope.readObject();
+                    }
+                    if (!(recipients instanceof ASN1SetParser))
+                        return null;
+
+                    ASN1SetParser recipientSet = (ASN1SetParser) recipients;
+                    ASN1EncodableVector normalizedRecipients = new ASN1EncodableVector();
+                    boolean changed = false;
+                    ASN1Encodable recipient;
+                    while ((recipient = recipientSet.readObject()) != null) {
+                        ASN1Encodable original = recipient.toASN1Primitive();
+                        ASN1Encodable normalized = normalizeKeyAgreeRecipient(original);
+                        normalizedRecipients.add(normalized);
+                        changed |= (normalized != original);
+                    }
+                    if (!changed)
+                        return null;
+
+                    ASN1Encodable encryptedContent = envelope.readObject();
+                    if (!(encryptedContent instanceof ASN1SequenceParser))
+                        throw new CMSException("Invalid S/MIME EncryptedContentInfo");
+
+                    File normalized = File.createTempFile("smime-", ".p7m", cacheDir);
+                    boolean complete = false;
+                    try {
+                        try (OutputStream output = new BufferedOutputStream(new FileOutputStream(normalized))) {
+                            BERSequenceGenerator outer = new BERSequenceGenerator(output);
+                            outer.addObject(contentInfo.getContentType());
+                            BERSequenceGenerator inner = new BERSequenceGenerator(output, 0, true);
+                            inner.addObject(version);
+                            if (originatorInfo != null)
+                                inner.addObject(originatorInfo);
+                            inner.addObject(new BERSet(normalizedRecipients));
+
+                            writeEncryptedContent((ASN1SequenceParser) encryptedContent, output);
+                            ASN1Encodable attributes = envelope.readObject();
+                            if (attributes != null) {
+                                if (!(attributes instanceof ASN1TaggedObjectParser)
+                                        || !((ASN1TaggedObjectParser) attributes).hasContextTag(1))
+                                    throw new CMSException("Invalid S/MIME unprotected attributes");
+                                inner.addObject(attributes.toASN1Primitive());
+                                if (envelope.readObject() != null)
+                                    throw new CMSException("Unexpected trailing S/MIME envelope data");
+                            }
+                            if (contentSequence.readObject() != null || parser.readObject() != null)
+                                throw new CMSException("Unexpected trailing S/MIME data");
+
+                            inner.close();
+                            outer.close();
+                        }
+                        complete = true;
+                        Log.i("Normalized S/MIME key agreement recipient tags");
+                        return normalized;
+                    } finally {
+                        if (!complete && !normalized.delete())
+                            Log.w("Unable to remove temporary S/MIME message");
+                    }
+                }
+            }
+
+            private static ASN1Encodable normalizeKeyAgreeRecipient(ASN1Encodable recipient) {
+                if (!(recipient instanceof ASN1TaggedObject))
+                    return recipient;
+                ASN1TaggedObject tagged = (ASN1TaggedObject) recipient;
+                if (!tagged.hasContextTag(1))
+                    return recipient;
+
+                boolean extraRecipientSequence = tagged.isExplicit();
+                ASN1Sequence sequence;
+                if (extraRecipientSequence) {
+                    ASN1Encodable base = tagged.getExplicitBaseObject();
+                    if (!(base instanceof ASN1Sequence))
+                        return recipient;
+                    sequence = (ASN1Sequence) base;
+                } else {
+                    try {
+                        sequence = ASN1Sequence.getInstance(tagged, false);
+                    } catch (IllegalArgumentException | IllegalStateException ex) {
+                        return recipient; // Let the CMS parser report the malformed recipient.
+                    }
+                }
+
+                int fields = sequence.size();
+                if ((fields != 4 && fields != 5)
+                        || !(sequence.getObjectAt(0) instanceof ASN1Integer)
+                        || !((ASN1Integer) sequence.getObjectAt(0)).hasValue(3)
+                        || !(sequence.getObjectAt(1) instanceof ASN1TaggedObject))
+                    return recipient;
+
+                ASN1TaggedObject originator = (ASN1TaggedObject) sequence.getObjectAt(1);
+                if (!originator.hasContextTag(0) || !originator.isExplicit())
+                    return recipient;
+
+                ASN1TaggedObject normalizedOriginator = normalizeOriginatorKey(originator);
+                if (normalizedOriginator != originator) {
+                    ASN1EncodableVector values = new ASN1EncodableVector(fields);
+                    values.add(sequence.getObjectAt(0));
+                    values.add(normalizedOriginator);
+                    for (int i = 2; i < fields; i++)
+                        values.add(sequence.getObjectAt(i));
+                    sequence = new DERSequence(values);
+                } else if (!extraRecipientSequence) {
+                    return recipient;
+                }
+
+                // KeyAgreeRecipientInfo uses an implicit [1] tag.
+                return new DERTaggedObject(false, 1, sequence);
+            }
+
+            private static ASN1TaggedObject normalizeOriginatorKey(ASN1TaggedObject originator) {
+                ASN1Encodable choice = originator.getExplicitBaseObject();
+                if (!(choice instanceof ASN1TaggedObject))
+                    return originator;
+                ASN1TaggedObject key = (ASN1TaggedObject) choice;
+                if (!key.hasContextTag(1) || !key.isExplicit())
+                    return originator;
+
+                ASN1Encodable base = key.getExplicitBaseObject();
+                if (!(base instanceof ASN1Sequence))
+                    return originator;
+                ASN1Sequence publicKey = (ASN1Sequence) base;
+                if (publicKey.size() != 2
+                        || !(publicKey.getObjectAt(0) instanceof ASN1Sequence)
+                        || !(publicKey.getObjectAt(1) instanceof ASN1BitString))
+                    return originator;
+
+                // Only originator [0] is explicit. Its originatorKey [1] choice is implicit.
+                return new DERTaggedObject(true, 0, new DERTaggedObject(false, 1, publicKey));
+            }
+
+            private static void writeEncryptedContent(ASN1SequenceParser content, OutputStream output)
+                    throws IOException, CMSException {
+                ASN1Encodable type = content.readObject();
+                if (!(type instanceof ASN1ObjectIdentifier))
+                    throw new CMSException("Invalid S/MIME encrypted content type");
+                ASN1Encodable algorithm = content.readObject();
+                if (!(algorithm instanceof ASN1SequenceParser))
+                    throw new CMSException("Invalid S/MIME content encryption algorithm");
+
+                BERSequenceGenerator sequence = new BERSequenceGenerator(output);
+                sequence.addObject(type);
+                sequence.addObject(algorithm.toASN1Primitive());
+
+                ASN1Encodable encrypted = content.readObject();
+                if (encrypted != null) {
+                    if (!(encrypted instanceof ASN1TaggedObjectParser)
+                            || !((ASN1TaggedObjectParser) encrypted).hasContextTag(0))
+                        throw new CMSException("Invalid S/MIME encrypted content tag");
+                    ASN1TaggedObjectParser tagged = (ASN1TaggedObjectParser) encrypted;
+                    ASN1OctetStringParser octets =
+                            (ASN1OctetStringParser) tagged.parseBaseUniversal(false, BERTags.OCTET_STRING);
+                    BEROctetStringGenerator generator = new BEROctetStringGenerator(output, 0, false);
+                    try (OutputStream ciphertext = generator.getOctetOutputStream(new byte[8192])) {
+                        Streams.pipeAll(octets.getOctetStream(), ciphertext);
+                    }
+                }
+                if (content.readObject() != null)
+                    throw new CMSException("Unexpected trailing S/MIME encrypted content data");
+                sequence.close();
             }
 
             private static Recipient createRecipient(RecipientInformation info, boolean authEnveloped,
