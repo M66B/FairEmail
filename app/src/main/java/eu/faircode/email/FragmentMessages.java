@@ -164,6 +164,8 @@ import org.bouncycastle.asn1.cms.CMSObjectIdentifiers;
 import org.bouncycastle.asn1.cms.ContentInfoParser;
 import org.bouncycastle.asn1.cms.Time;
 import org.bouncycastle.asn1.x509.AlgorithmIdentifier;
+import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
+import org.bouncycastle.asn1.x9.X9ObjectIdentifiers;
 import org.bouncycastle.cert.X509CertificateHolder;
 import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
 import org.bouncycastle.cms.CMSAuthEnvelopedDataParser;
@@ -187,6 +189,7 @@ import org.bouncycastle.cms.SignerInformationVerifier;
 import org.bouncycastle.cms.jcajce.JcaSimpleSignerInfoVerifierBuilder;
 import org.bouncycastle.cms.jcajce.JceKeyAgreeAuthEnvelopedRecipient;
 import org.bouncycastle.cms.jcajce.JceKeyAgreeEnvelopedRecipient;
+import org.bouncycastle.cms.jcajce.JceKeyAgreeRecipient;
 import org.bouncycastle.cms.jcajce.JceKeyAgreeRecipientId;
 import org.bouncycastle.cms.jcajce.JceKeyTransAuthEnvelopedRecipient;
 import org.bouncycastle.cms.jcajce.JceKeyTransEnvelopedRecipient;
@@ -10853,7 +10856,7 @@ public class FragmentMessages extends FragmentBase
                                     recipientInfo = recipientStore.get(new JceKeyAgreeRecipientId(chain[0]));
                                 if (recipientInfo != null) {
                                     try {
-                                        Recipient recipient = createRecipient(recipientInfo, authEnveloped, privkey);
+                                        Recipient recipient = createRecipient(recipientInfo, authEnveloped, privkey, chain[0]);
                                         try (InputStream is = recipientInfo.getContentStream(recipient).getContentStream()) {
                                             decodeMessage(context, is, message, args);
                                         }
@@ -10873,7 +10876,7 @@ public class FragmentMessages extends FragmentBase
                                 if (count < list.size()) {
                                     RecipientInformation recipientInfo = list.get(count);
                                     try {
-                                        Recipient recipient = createRecipient(recipientInfo, authEnveloped, privkey);
+                                        Recipient recipient = createRecipient(recipientInfo, authEnveloped, privkey, chain[0]);
                                         try (InputStream is = recipientInfo.getContentStream(recipient).getContentStream()) {
                                             decodeMessage(context, is, message, args);
                                         }
@@ -11135,16 +11138,25 @@ public class FragmentMessages extends FragmentBase
                 }
             }
 
-            private static Recipient createRecipient(RecipientInformation info, boolean authEnveloped, PrivateKey privateKey) throws CMSException {
+            private static Recipient createRecipient(RecipientInformation info, boolean authEnveloped,
+                                                     PrivateKey privateKey, X509Certificate certificate) throws CMSException {
                 if (info instanceof KeyTransRecipientInformation)
                     return (authEnveloped
                             ? new JceKeyTransAuthEnvelopedRecipient(privateKey)
                             : new JceKeyTransEnvelopedRecipient(privateKey));
 
-                if (info instanceof KeyAgreeRecipientInformation)
-                    return (authEnveloped
+                if (info instanceof KeyAgreeRecipientInformation) {
+                    JceKeyAgreeRecipient recipient = (authEnveloped
                             ? new JceKeyAgreeAuthEnvelopedRecipient(privateKey)
                             : new JceKeyAgreeEnvelopedRecipient(privateKey));
+                    SubjectPublicKeyInfo publicKey = SubjectPublicKeyInfo.getInstance(
+                            certificate.getPublicKey().getEncoded());
+                    if (publicKey != null && X9ObjectIdentifiers.id_ecPublicKey.equals(publicKey.getAlgorithm().getAlgorithm())) {
+                        // Android KeyChain EC keys may not expose a PKCS#8 encoding.
+                        recipient.setPrivateKeyAlgorithmIdentifier(publicKey.getAlgorithm());
+                    }
+                    return recipient;
+                }
 
                 throw new CMSException("Unsupported recipient type: " + info.getClass().getName());
             }
