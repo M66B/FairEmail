@@ -154,7 +154,9 @@ import com.google.android.material.snackbar.Snackbar;
 
 import org.bouncycastle.asn1.ASN1Encodable;
 import org.bouncycastle.asn1.ASN1Encoding;
+import org.bouncycastle.asn1.ASN1Null;
 import org.bouncycastle.asn1.ASN1ObjectIdentifier;
+import org.bouncycastle.asn1.ASN1OctetString;
 import org.bouncycastle.asn1.ASN1SequenceParser;
 import org.bouncycastle.asn1.ASN1StreamParser;
 import org.bouncycastle.asn1.cms.Attribute;
@@ -163,6 +165,9 @@ import org.bouncycastle.asn1.cms.CMSAttributes;
 import org.bouncycastle.asn1.cms.CMSObjectIdentifiers;
 import org.bouncycastle.asn1.cms.ContentInfoParser;
 import org.bouncycastle.asn1.cms.Time;
+import org.bouncycastle.asn1.cms.ecc.ECCCMSSharedInfo;
+import org.bouncycastle.asn1.nist.NISTObjectIdentifiers;
+import org.bouncycastle.asn1.sec.SECObjectIdentifiers;
 import org.bouncycastle.asn1.x509.AlgorithmIdentifier;
 import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
 import org.bouncycastle.asn1.x9.X9ObjectIdentifiers;
@@ -195,6 +200,7 @@ import org.bouncycastle.cms.jcajce.JceKeyTransAuthEnvelopedRecipient;
 import org.bouncycastle.cms.jcajce.JceKeyTransEnvelopedRecipient;
 import org.bouncycastle.cms.jcajce.JceKeyTransRecipientId;
 import org.bouncycastle.operator.DefaultAlgorithmNameFinder;
+import org.bouncycastle.util.Pack;
 import org.bouncycastle.util.Store;
 import org.json.JSONException;
 import org.jsoup.nodes.Document;
@@ -218,9 +224,14 @@ import java.io.OutputStream;
 import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.math.BigInteger;
+import java.security.GeneralSecurityException;
+import java.security.Key;
+import java.security.KeyFactory;
 import java.security.KeyStore;
+import java.security.MessageDigest;
 import java.security.Principal;
 import java.security.PrivateKey;
+import java.security.PublicKey;
 import java.security.cert.CertPathBuilder;
 import java.security.cert.CertPathBuilderResult;
 import java.security.cert.CertPathValidator;
@@ -234,6 +245,7 @@ import java.security.cert.PKIXBuilderParameters;
 import java.security.cert.PKIXCertPathValidatorResult;
 import java.security.cert.X509CertSelector;
 import java.security.cert.X509Certificate;
+import java.security.spec.X509EncodedKeySpec;
 import java.text.Collator;
 import java.text.DateFormat;
 import java.text.NumberFormat;
@@ -256,6 +268,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.function.Consumer;
 
+import javax.crypto.KeyAgreement;
+import javax.crypto.spec.SecretKeySpec;
 import javax.mail.Address;
 import javax.mail.MessageRemovedException;
 import javax.mail.MessagingException;
@@ -10864,7 +10878,7 @@ public class FragmentMessages extends FragmentBase
                                         Log.i("Encryption algo=" + malgo);
                                         args.putString("algo", malgo);
                                     } catch (CMSException ex) {
-                                        Log.w(ex);
+                                        Log.e(ex);
                                         last = ex;
                                     } catch (Throwable ex) {
                                         Log.e(ex);
@@ -10882,7 +10896,7 @@ public class FragmentMessages extends FragmentBase
                                         }
                                         decoded = true;
                                     } catch (CMSException ex) {
-                                        Log.w(ex);
+                                        Log.e(ex);
                                         last = ex;
                                     } catch (Throwable ex) {
                                         Log.e(ex);
@@ -11146,19 +11160,105 @@ public class FragmentMessages extends FragmentBase
                             : new JceKeyTransEnvelopedRecipient(privateKey));
 
                 if (info instanceof KeyAgreeRecipientInformation) {
-                    JceKeyAgreeRecipient recipient = (authEnveloped
-                            ? new JceKeyAgreeAuthEnvelopedRecipient(privateKey)
-                            : new JceKeyAgreeEnvelopedRecipient(privateKey));
                     SubjectPublicKeyInfo publicKey = SubjectPublicKeyInfo.getInstance(
                             certificate.getPublicKey().getEncoded());
-                    if (publicKey != null && X9ObjectIdentifiers.id_ecPublicKey.equals(publicKey.getAlgorithm().getAlgorithm())) {
-                        // Android KeyChain EC keys may not expose a PKCS#8 encoding.
-                        recipient.setPrivateKeyAlgorithmIdentifier(publicKey.getAlgorithm());
+                    boolean ec = (publicKey != null
+                            && X9ObjectIdentifiers.id_ecPublicKey.equals(publicKey.getAlgorithm().getAlgorithm()));
+
+                    JceKeyAgreeRecipient recipient;
+                    if (!authEnveloped && ec && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                            && privateKey.getFormat() == null
+                            && SECObjectIdentifiers.dhSinglePass_stdDH_sha384kdf_scheme.getId().equals(info.getKeyEncryptionAlgOID())) {
+                        recipient = createAndroidEcdhRecipient(privateKey);
+                    } else {
+                        recipient = (authEnveloped
+                                ? new JceKeyAgreeAuthEnvelopedRecipient(privateKey)
+                                : new JceKeyAgreeEnvelopedRecipient(privateKey));
                     }
+
+                    // Android KeyChain EC keys may not expose a PKCS#8 encoding.
+                    if (ec)
+                        recipient.setPrivateKeyAlgorithmIdentifier(publicKey.getAlgorithm());
                     return recipient;
                 }
 
                 throw new CMSException("Unsupported recipient type: " + info.getClass().getName());
+            }
+
+            private static JceKeyAgreeEnvelopedRecipient createAndroidEcdhRecipient(PrivateKey privateKey) {
+                return new JceKeyAgreeEnvelopedRecipient(privateKey) {
+                    @Override
+                    protected Key extractSecretKey(AlgorithmIdentifier keyEncryptionAlgorithm,
+                                                   AlgorithmIdentifier contentEncryptionAlgorithm,
+                                                   SubjectPublicKeyInfo senderKey,
+                                                   ASN1OctetString userKeyingMaterial,
+                                                   byte[] encryptedContentEncryptionKey) throws CMSException {
+                        AlgorithmIdentifier wrap = AlgorithmIdentifier.getInstance(keyEncryptionAlgorithm.getParameters());
+                        int wrapKeySize = getAesWrapKeySize(wrap);
+                        String wrapOid = (wrap == null ? "missing" : wrap.getAlgorithm().getId());
+                        ASN1Encodable parameters = (wrap == null ? null : wrap.getParameters());
+                        Log.i("S/MIME ECDH key wrap oid=" + wrapOid +
+                                " parameters=" + (parameters == null ? "absent" : parameters.getClass().getSimpleName()));
+                        if (wrapKeySize == 0) {
+                            Log.w("S/MIME Android Keystore ECDH has no implementation for this key-wrap identifier");
+                            return super.extractSecretKey(keyEncryptionAlgorithm, contentEncryptionAlgorithm,
+                                    senderKey, userKeyingMaterial, encryptedContentEncryptionKey);
+                        }
+
+                        try {
+                            PublicKey sender = KeyFactory.getInstance("EC").generatePublic(
+                                    new X509EncodedKeySpec(senderKey.getEncoded(ASN1Encoding.DER)));
+                            KeyAgreement agreement = KeyAgreement.getInstance("ECDH", "AndroidKeyStore");
+                            agreement.init(privateKey);
+                            agreement.doPhase(sender, true);
+                            byte[] secret = agreement.generateSecret();
+                            try {
+                                ECCCMSSharedInfo sharedInfo = new ECCCMSSharedInfo(wrap,
+                                        userKeyingMaterial == null ? null : userKeyingMaterial.getOctets(),
+                                        Pack.intToBigEndian(wrapKeySize));
+                                byte[] derived = deriveSha384WrapKey(secret, sharedInfo.getEncoded(ASN1Encoding.DER));
+                                try {
+                                    return unwrapSessionKey(wrap.getAlgorithm(),
+                                            new SecretKeySpec(derived, 0, wrapKeySize / 8, "AES"),
+                                            contentEncryptionAlgorithm.getAlgorithm(),
+                                            encryptedContentEncryptionKey);
+                                } finally {
+                                    Arrays.fill(derived, (byte) 0);
+                                }
+                            } finally {
+                                Arrays.fill(secret, (byte) 0);
+                            }
+                        } catch (GeneralSecurityException | IOException ex) {
+                            throw new CMSException("Android Keystore ECDH key agreement failed", ex);
+                        }
+                    }
+                };
+            }
+
+            private static int getAesWrapKeySize(AlgorithmIdentifier wrap) {
+                if (wrap == null)
+                    return 0;
+                ASN1Encodable parameters = wrap.getParameters();
+                if (parameters != null && !(parameters.toASN1Primitive() instanceof ASN1Null))
+                    return 0;
+
+                ASN1ObjectIdentifier oid = wrap.getAlgorithm();
+                if (NISTObjectIdentifiers.id_aes128_wrap.equals(oid) || NISTObjectIdentifiers.id_aes128_wrap_pad.equals(oid))
+                    return 128;
+                if (NISTObjectIdentifiers.id_aes192_wrap.equals(oid) || NISTObjectIdentifiers.id_aes192_wrap_pad.equals(oid))
+                    return 192;
+                if (NISTObjectIdentifiers.id_aes256_wrap.equals(oid) || NISTObjectIdentifiers.id_aes256_wrap_pad.equals(oid))
+                    return 256;
+                return 0;
+            }
+
+            private static byte[] deriveSha384WrapKey(byte[] secret, byte[] sharedInfo)
+                    throws GeneralSecurityException {
+                // All supported AES wrapping keys fit in the first X9.63 KDF block.
+                MessageDigest digest = MessageDigest.getInstance("SHA-384");
+                digest.update(secret);
+                digest.update(Pack.intToBigEndian(1));
+                return digest.digest(sharedInfo);
             }
 
             private void decodeMessage(Context context, InputStream is, EntityMessage message, Bundle args) throws MessagingException, IOException {

@@ -805,6 +805,7 @@ or by installing the GitHub version of the app (as an update) and enabling insec
 <pre><code>openssl pkcs12 -nodes &lt;your.p12 &gt;certbag.pem
 openssl pkcs12 -export -legacy -in certbag.pem &gt;legacy.p12</code></pre>
 <p>Note that .p12 and .pfx are interchangeable. You can find more information about this issue <a href="https://stackoverflow.com/questions/71872900/installing-pcks12-certificate-in-android-wrong-password-bug">here</a></p>
+<p><strong>Important</strong>: ECDH requires Android 12 or later.</p>
 <p><br></p>
 <p>Note that certificates can contains multiple keys for multiple purposes, for example for authentication, encryption and signing. Android only imports the first key, so to import all the keys, the certificate must first be split. This is not very trivial and you are advised to ask the certificate supplier for support.</p>
 <p>If you renewed a certificate, you should import the renewed certificate and reset the key. This can be done by long pressing an identity in the list of identities (Settings, tap Manual setup, tap Identities).</p>

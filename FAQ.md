@@ -1128,6 +1128,8 @@ openssl pkcs12 -export -legacy -in certbag.pem >legacy.p12
 Note that .p12 and .pfx are interchangeable.
 You can find more information about this issue [here](https://stackoverflow.com/questions/71872900/installing-pcks12-certificate-in-android-wrong-password-bug)
 
+**Important**: ECDH requires Android 12 or later.
+
 <br>
 
 Note that certificates can contains multiple keys for multiple purposes,  for example for authentication, encryption and signing.
