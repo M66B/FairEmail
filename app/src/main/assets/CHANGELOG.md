@@ -36,6 +36,11 @@ For support you can use [the contact form](https://contact.faircode.eu/?product=
 
 ### Next version (Work in progress)
 
+* Added [EasyPrivacy](https://easylist.to/) (privacy settings tab page)
+* Added header to shared messages
+* Improved S/MIME EC keys support
+* Small improvements and minor bug fixes
+
 ### 1.2344 2026-12-12
 
 * Added Post Quantum Encryption only option (connection settings tab page)

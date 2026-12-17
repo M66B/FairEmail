@@ -36,6 +36,11 @@ Elopteryx
 
 Next version (Work in progress)
 
+* Added EasyPrivacy
+* Added header to shared messages
+* Improved S/MIME EC keys support
+* Small improvements and minor bug fixes
+
 1.2344 2026-12-12
 
 * Added Post Quantum Encryption only option (connection settings tab page)
