@@ -11,7 +11,7 @@
 
 This privacy policy will be updated as needed, such as when there are changes in the app or when regulations or laws change.
 
-Last update: **September 16, 2026**
+Last update: **December 17, 2026**
 
 <br />
 
@@ -162,6 +162,7 @@ This table provides a complete overview of all shared data and the conditions un
 | GitHub              | None, but see the remarks below                                    | Upon downloading AdGuard tracking parameter list                            |
 |                     |                                                                    | Upon downloading Disconnect's Tracker Protection lists                      |
 |                     |                                                                    | Upon checking for updates (*)                                               |
+| EasyList            | None, but see the remarks below                                    | Upon downloading the EasyPrivacy list                                        |
 | Have I Been Pwned?  | The first 5 characters of the SHA1 hash of passwords               | Upon checking for being pwned                                               |
 | BIMI                | Domain name of email addresses                                     | If BIMI is enabled, upon receiving a message (*)                            |
 | Favicons            | Domain name of email addresses                                     | If favicons are enabled, upon receiving a message                           |

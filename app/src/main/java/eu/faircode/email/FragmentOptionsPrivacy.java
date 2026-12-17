@@ -104,6 +104,12 @@ public class FragmentOptionsPrivacy extends FragmentBase implements SharedPrefer
     private SwitchCompat swDisconnectImages;
     private RecyclerView rvDisconnect;
     private ImageButton ibDisconnectCategories;
+    private ImageButton ibEasyPrivacy;
+    private Button btnEasyPrivacy;
+    private TextView tvEasyPrivacyTime;
+    private SwitchCompat swEasyPrivacyAutoUpdate;
+    private SwitchCompat swEasyPrivacyLinks;
+    private SwitchCompat swEasyPrivacyImages;
     private AdapterDisconnect adapter;
     private SwitchCompat swMnemonic;
     private Button btnClearAll;
@@ -123,6 +129,7 @@ public class FragmentOptionsPrivacy extends FragmentBase implements SharedPrefer
             "display_hidden", "incognito_keyboard", "secure",
             "generic_ua", "safe_browsing", "load_emoji",
             "disconnect_auto_update", "disconnect_links", "disconnect_images",
+            "easyprivacy_images", "easyprivacy_links", "easyprivacy_auto_update",
             "wipe_mnemonic"
     ));
 
@@ -178,6 +185,12 @@ public class FragmentOptionsPrivacy extends FragmentBase implements SharedPrefer
         swDisconnectImages = view.findViewById(R.id.swDisconnectImages);
         rvDisconnect = view.findViewById(R.id.rvDisconnect);
         ibDisconnectCategories = view.findViewById(R.id.ibDisconnectCategories);
+        ibEasyPrivacy = view.findViewById(R.id.ibEasyPrivacy);
+        btnEasyPrivacy = view.findViewById(R.id.btnEasyPrivacy);
+        tvEasyPrivacyTime = view.findViewById(R.id.tvEasyPrivacyTime);
+        swEasyPrivacyAutoUpdate = view.findViewById(R.id.swEasyPrivacyAutoUpdate);
+        swEasyPrivacyLinks = view.findViewById(R.id.swEasyPrivacyLinks);
+        swEasyPrivacyImages = view.findViewById(R.id.swEasyPrivacyImages);
         swMnemonic = view.findViewById(R.id.swMnemonic);
         btnClearAll = view.findViewById(R.id.btnClearAll);
         tvMnemonic = view.findViewById(R.id.tvMnemonic);
@@ -564,6 +577,58 @@ public class FragmentOptionsPrivacy extends FragmentBase implements SharedPrefer
             }
         });
 
+        ibEasyPrivacy.setOnClickListener(v -> Helper.view(v.getContext(), Uri.parse(EasyPrivacy.BASE_URI), true));
+
+        btnEasyPrivacy.setOnClickListener(v -> new SimpleTask<Void>() {
+            @Override
+            protected void onPreExecute(Bundle args) {
+                btnEasyPrivacy.setEnabled(false);
+            }
+
+            @Override
+            protected void onPostExecute(Bundle args) {
+                btnEasyPrivacy.setEnabled(true);
+            }
+
+            @Override
+            protected Void onExecute(Context context, Bundle args) throws Throwable {
+                EasyPrivacy.download(context);
+                return null;
+            }
+
+            @Override
+            protected void onException(Bundle args, Throwable ex) {
+                Log.unexpectedError(getParentFragmentManager(), ex, !(ex instanceof IOException));
+            }
+        }.execute(FragmentOptionsPrivacy.this, new Bundle(), "easyprivacy"));
+
+        swEasyPrivacyAutoUpdate.setOnCheckedChangeListener((button, checked) -> {
+            prefs.edit().putBoolean("easyprivacy_auto_update", checked).apply();
+            WorkerAutoUpdate.init(button.getContext());
+        });
+
+        swEasyPrivacyLinks.setOnCheckedChangeListener((button, checked) -> {
+            prefs.edit().putBoolean("easyprivacy_links", checked).apply();
+            if (checked) {
+                if (EasyPrivacy.hasList(button.getContext()))
+                    EasyPrivacy.init(button.getContext());
+                else
+                    btnEasyPrivacy.performClick();
+            } else
+                EasyPrivacy.clearIfDisabled(button.getContext());
+        });
+
+        swEasyPrivacyImages.setOnCheckedChangeListener((button, checked) -> {
+            prefs.edit().putBoolean("easyprivacy_images", checked).apply();
+            if (checked) {
+                if (EasyPrivacy.hasList(button.getContext()))
+                    EasyPrivacy.init(button.getContext());
+                else
+                    btnEasyPrivacy.performClick();
+            } else
+                EasyPrivacy.clearIfDisabled(button.getContext());
+        });
+
         btnClearAll.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -623,7 +688,8 @@ public class FragmentOptionsPrivacy extends FragmentBase implements SharedPrefer
     public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
         if (!RESET_OPTIONS.contains(key) &&
                 !"adguard_last".equals(key) &&
-                !"disconnect_last".equals(key))
+                !"disconnect_last".equals(key) &&
+                !"easyprivacy_last".equals(key))
             return;
 
         getMainHandler().removeCallbacks(update);
@@ -724,6 +790,13 @@ public class FragmentOptionsPrivacy extends FragmentBase implements SharedPrefer
             swDisconnectLinks.setChecked(prefs.getBoolean("disconnect_links", true));
             swDisconnectImages.setChecked(prefs.getBoolean("disconnect_images", false));
             rvDisconnect.setAlpha(swDisconnectImages.isChecked() ? 1.0f : Helper.LOW_LIGHT);
+
+            long easyprivacy_last = prefs.getLong("easyprivacy_last", -1);
+            tvEasyPrivacyTime.setText(easyprivacy_last < 0 ? null : DF.format(easyprivacy_last));
+            tvEasyPrivacyTime.setVisibility(easyprivacy_last < 0 ? View.GONE : View.VISIBLE);
+            swEasyPrivacyAutoUpdate.setChecked(prefs.getBoolean("easyprivacy_auto_update", false));
+            swEasyPrivacyLinks.setChecked(prefs.getBoolean("easyprivacy_links", false));
+            swEasyPrivacyImages.setChecked(prefs.getBoolean("easyprivacy_images", false));
 
             String mnemonic = prefs.getString("wipe_mnemonic", null);
             swMnemonic.setChecked(mnemonic != null);

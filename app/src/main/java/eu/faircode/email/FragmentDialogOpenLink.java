@@ -121,6 +121,7 @@ public class FragmentDialogOpenLink extends FragmentDialogBase {
         boolean sanitize_links = prefs.getBoolean("sanitize_links", false);
         boolean check_links_dbl = prefs.getBoolean("check_links_dbl", BuildConfig.PLAY_STORE_RELEASE);
         boolean disconnect_links = prefs.getBoolean("disconnect_links", true);
+        boolean easyprivacy_links = prefs.getBoolean("easyprivacy_links", false);
 
         // Preload web view
         //Helper.customTabsWarmup(context);
@@ -604,12 +605,19 @@ public class FragmentDialogOpenLink extends FragmentDialogBase {
         List<String> categories = null;
         if (disconnect_links)
             categories = DisconnectBlacklist.getCategories(uri.getHost());
+        boolean easyprivacy_match = easyprivacy_links && EasyPrivacy.blocksLink(uri);
+        List<String> sources = new ArrayList<>();
         if (categories != null)
-            tvDisconnectCategories.setText(TextUtils.join(", ", categories));
+            sources.addAll(categories);
+        if (easyprivacy_match)
+            sources.add("EasyPrivacy");
+        if (!sources.isEmpty())
+            tvDisconnectCategories.setText(TextUtils.join(", ", sources));
+        boolean tracking = (categories != null || easyprivacy_match);
         tvDisconnect.setVisibility(
-                categories == null ? View.GONE : View.VISIBLE);
+                tracking ? View.VISIBLE : View.GONE);
         tvDisconnectCategories.setVisibility(
-                categories == null || !BuildConfig.DEBUG ? View.GONE : View.VISIBLE);
+                !tracking || !BuildConfig.DEBUG ? View.GONE : View.VISIBLE);
 
         cbSanitize.setChecked(sanitize_links);
 

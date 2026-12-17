@@ -52,6 +52,7 @@ public class WorkerAutoUpdate extends Worker {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
         boolean adguard_auto_update = prefs.getBoolean("adguard_auto_update", false);
         boolean disconnect_auto_update = prefs.getBoolean("disconnect_auto_update", false);
+        boolean easyprivacy_auto_update = prefs.getBoolean("easyprivacy_auto_update", false);
 
         try {
             Log.i("Auto updating");
@@ -74,10 +75,21 @@ public class WorkerAutoUpdate extends Worker {
                     disconnect = ex;
                 }
 
+            Throwable easyprivacy = null;
+            if (easyprivacy_auto_update)
+                try {
+                    EasyPrivacy.download(getApplicationContext());
+                } catch (Throwable ex) {
+                    Log.e(ex);
+                    easyprivacy = ex;
+                }
+
             if (adguard != null)
                 throw adguard;
             if (disconnect != null)
                 throw disconnect;
+            if (easyprivacy != null)
+                throw easyprivacy;
 
             Log.i("Auto updated");
             return Result.success();
@@ -90,8 +102,9 @@ public class WorkerAutoUpdate extends Worker {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         boolean adguard_auto_update = prefs.getBoolean("adguard_auto_update", false);
         boolean disconnect_auto_update = prefs.getBoolean("disconnect_auto_update", false);
+        boolean easyprivacy_auto_update = prefs.getBoolean("easyprivacy_auto_update", false);
         try {
-            if (adguard_auto_update || disconnect_auto_update) {
+            if (adguard_auto_update || disconnect_auto_update || easyprivacy_auto_update) {
                 Log.i("Queuing " + getName());
                 PeriodicWorkRequest.Builder builder =
                         new PeriodicWorkRequest.Builder(WorkerAutoUpdate.class, UPDATE_INTERVAL, TimeUnit.DAYS)

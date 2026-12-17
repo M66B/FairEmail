@@ -2419,6 +2419,7 @@ public class HtmlHelper {
     static void removeTrackingPixels(Context context, Document document) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         boolean disconnect_images = (prefs.getBoolean("disconnect_images", false) && BuildConfig.DEBUG);
+        boolean easyprivacy_images = prefs.getBoolean("easyprivacy_images", false);
 
         Drawable d = ContextCompat.getDrawable(context, R.drawable.twotone_my_location_24);
         d.setTint(Helper.resolveColor(context, R.attr.colorWarning));
@@ -2437,13 +2438,15 @@ public class HtmlHelper {
 
         // Build list of allowed hosts
         List<String> hosts = new ArrayList<>();
+        Map<Uri, Boolean> listedImages = new HashMap<>();
         for (Element img : document.select("img")) {
             String src = img.attr("src");
             if (!TextUtils.isEmpty(src) && !isTrackingPixel(img)) {
                 Uri uri = Uri.parse(img.attr("src"));
                 String host = uri.getHost();
                 if (host != null && !hosts.contains(host) &&
-                        !isTrackingHost(context, host, disconnect_images))
+                        !isTrackingHost(context, host, disconnect_images) &&
+                        !(easyprivacy_images && listedImages.computeIfAbsent(uri, EasyPrivacy::blocks)))
                     hosts.add(host);
             }
         }
@@ -2459,7 +2462,8 @@ public class HtmlHelper {
 
             Uri uri = Uri.parse(src);
             String host = uri.getHost();
-            if (host == null || hosts.contains(host))
+            boolean listed = (easyprivacy_images && listedImages.computeIfAbsent(uri, EasyPrivacy::blocks));
+            if (host == null || (hosts.contains(host) && !listed))
                 continue;
 
             if (uris.contains(uri)) {
@@ -2468,7 +2472,7 @@ public class HtmlHelper {
                 continue;
             }
 
-            if (isTrackingPixel(img) || isTrackingHost(context, host, disconnect_images)) {
+            if (isTrackingPixel(img) || isTrackingHost(context, host, disconnect_images) || listed) {
                 uris.add(uri);
                 String px = Integer.toString(TRACKING_INDICATOR_SIZE);
                 img.attr("src", sb.toString());
