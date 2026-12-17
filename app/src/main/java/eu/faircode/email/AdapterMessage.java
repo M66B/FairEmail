@@ -7703,16 +7703,19 @@ public class AdapterMessage extends RecyclerView.Adapter<AdapterMessage.ViewHold
                     if (!TextUtils.isEmpty(message.subject))
                         result.put("subject", message.subject);
 
-                    String link = message.getLink();
-
                     Document document = JsoupEx.parse(file);
                     HtmlHelper.truncate(document, HtmlHelper.MAX_SHARE_TEXT_SIZE);
+
+                    String link = message.getLink();
+                    Element header = message.getReplyHeader(context, document, false, true);
+                    header.select("strong").tagName("span");
 
                     Element a = document.createElement("a");
                     a.text(link);
                     a.attr("href", link);
 
                     document.body().appendElement("p").appendChild(a);
+                    document.body().prependChild(header);
 
                     String html = document.body().html();
                     String text = HtmlHelper.getText(context, html);
