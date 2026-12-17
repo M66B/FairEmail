@@ -1,9 +1,14 @@
 name: Android CI
-run-name: ${{github.workflow}} - ${{vars.TAG}} - ${{github.sha}}
+run-name: ${{ github.workflow }} - ${{ inputs.tag }} - ${{ github.sha }}
 
 on:
   workflow_dispatch:
     inputs:
+      tag:
+        description: 'Tag'
+        type: string
+        required: true
+        default: '1.xxx'
       password:
         description: 'Password'
         required: true
@@ -11,6 +16,21 @@ on:
         description: 'Branch'
         required: true
         default: 'master'
+      release_type:
+        description: 'Release type'
+        type: choice
+        required: true
+        default: all
+        options:
+          - all
+          - play
+          - github
+          - large
+      lint:
+        description: 'Run lint'
+        type: boolean
+        required: true
+        default: true
 
 permissions:
     id-token: write
@@ -56,17 +76,51 @@ jobs:
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
+    - name: Select Gradle tasks
+      id: release
+      env:
+        RELEASE_TYPE: ${{ inputs.release_type }}
+      run: |
+        case "$RELEASE_TYPE" in
+          all)
+            build_tasks="assembleGithubRelease assembleLargeRelease assemblePlayRelease"
+            lint_task=lintGithubRelease
+            ;;
+          play)
+            build_tasks=assemblePlayRelease
+            lint_task=lintPlayRelease
+            ;;
+          github)
+            build_tasks=assembleGithubRelease
+            lint_task=lintGithubRelease
+            ;;
+          large)
+            build_tasks=assembleLargeRelease
+            lint_task=lintLargeRelease
+            ;;
+          *)
+            echo "Unsupported release type: $RELEASE_TYPE" >&2
+            exit 1
+            ;;
+        esac
+        echo "build_tasks=$build_tasks" >> "$GITHUB_OUTPUT"
+        echo "lint_task=$lint_task" >> "$GITHUB_OUTPUT"
+
     - name: Check with Lint
-      run: ./gradlew --no-daemon --max-workers=1 --no-build-cache --no-configuration-cache lintGithubRelease
+      if: ${{ inputs.lint }}
+      env:
+        LINT_TASK: ${{ steps.release.outputs.lint_task }}
+      run: ./gradlew --no-daemon --max-workers=1 --no-build-cache --no-configuration-cache "$LINT_TASK"
 
     #https://izzyondroid.org/docs/reproducibleBuilds/DebugFailedRBs/
     - name: Build with Gradle
       env:
         JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=1 -XX:+UnlockExperimentalVMOptions -XX:hashCode=3"
-      run: >-
-        ./gradlew --no-daemon --max-workers=1
-        --no-build-cache --no-configuration-cache
-        assembleGithubRelease assembleLargeRelease assemblePlayRelease
+        BUILD_TASKS: ${{ steps.release.outputs.build_tasks }}
+      run: |
+        read -r -a tasks <<< "$BUILD_TASKS"
+        ./gradlew --no-daemon --max-workers=1 \
+          --no-build-cache --no-configuration-cache "${tasks[@]}"
 
     #https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds
     #https://github.com/actions/attest-build-provenance
