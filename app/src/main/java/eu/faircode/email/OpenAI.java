@@ -164,11 +164,38 @@ public class OpenAI {
         for (int i = 0; i < jchoices.length(); i++) {
             JSONObject jchoice = jchoices.getJSONObject(i);
             JSONObject jmessage = jchoice.getJSONObject("message");
+            String text = getChatText(jmessage);
+            if (TextUtils.isEmpty(text))
+                throw new IOException("No text in chat completion" +
+                        " (finish_reason=" + jchoice.optString("finish_reason", "unknown") + ")");
             choices[i] = new Message(jmessage.getString("role"),
-                    new Content[]{new Content(CONTENT_TEXT, jmessage.getString("content"))});
+                    new Content[]{new Content(CONTENT_TEXT, text)});
         }
 
         return choices;
+    }
+
+    private static String getChatText(JSONObject jmessage) {
+        Object content = jmessage.opt("content");
+        if (content instanceof String)
+            return (String) content;
+
+        if (content instanceof JSONArray) {
+            // Reasoning models may interleave thinking and text chunks.
+            JSONArray chunks = (JSONArray) content;
+            StringBuilder text = new StringBuilder();
+            for (int i = 0; i < chunks.length(); i++) {
+                JSONObject chunk = chunks.optJSONObject(i);
+                if (chunk != null && CONTENT_TEXT.equals(chunk.optString("type"))) {
+                    Object value = chunk.opt("text");
+                    if (value instanceof String)
+                        text.append((String) value);
+                }
+            }
+            return text.toString();
+        }
+
+        return null;
     }
 
     static List<String> getModelList(Context context) throws JSONException, IOException {
