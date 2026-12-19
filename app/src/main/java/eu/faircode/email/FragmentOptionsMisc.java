@@ -200,6 +200,7 @@ public class FragmentOptionsMisc extends FragmentBase implements SharedPreferenc
     private SwitchCompat swUndoManager;
     private SwitchCompat swBrowserZoom;
     private EditText etViewportHeight;
+    private EditText etViewportExtra;
     private SwitchCompat swIgnoreFormattedSize;
     private SwitchCompat swShowRecent;
     private SwitchCompat swModSeq;
@@ -307,7 +308,7 @@ public class FragmentOptionsMisc extends FragmentBase implements SharedPreferenc
             "start_delay", "range_size", "chunk_size", "thread_range", "restart_interval",
             "autoscroll_editor", "undo_manager",
             "browser_zoom",
-            "viewport_height",
+            "viewport_height", "viewport_extra",
             "ignore_formatted_size",
             "show_recent",
             "use_modseq", "preamble", "uid_command", "perform_expunge", "uid_expunge",
@@ -478,6 +479,7 @@ public class FragmentOptionsMisc extends FragmentBase implements SharedPreferenc
         swUndoManager = view.findViewById(R.id.swUndoManager);
         swBrowserZoom = view.findViewById(R.id.swBrowserZoom);
         etViewportHeight = view.findViewById(R.id.etViewportHeight);
+        etViewportExtra = view.findViewById(R.id.etViewportExtra);
         swIgnoreFormattedSize = view.findViewById(R.id.swIgnoreFormattedSize);
         swShowRecent = view.findViewById(R.id.swShowRecent);
         swModSeq = view.findViewById(R.id.swModSeq);
@@ -1465,12 +1467,10 @@ public class FragmentOptionsMisc extends FragmentBase implements SharedPreferenc
         etViewportHeight.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
             }
 
             @Override
             public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
             }
 
             @Override
@@ -1481,6 +1481,30 @@ public class FragmentOptionsMisc extends FragmentBase implements SharedPreferenc
                         prefs.edit().remove("viewport_height").apply();
                     else
                         prefs.edit().putInt("viewport_height", Integer.parseInt(vh)).apply();
+                } catch (Throwable ex) {
+                    Log.e(ex);
+                }
+            }
+        });
+
+        etViewportExtra.setHint(Integer.toString(WebViewEx.getDefaultViewportHeight(getContext())));
+        etViewportExtra.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable edit) {
+                try {
+                    String extra = edit.toString();
+                    if (TextUtils.isEmpty(extra))
+                        prefs.edit().remove("viewport_extra").apply();
+                    else
+                        prefs.edit().putInt("viewport_extra", Integer.parseInt(extra)).apply();
                 } catch (Throwable ex) {
                     Log.e(ex);
                 }
@@ -2372,6 +2396,9 @@ public class FragmentOptionsMisc extends FragmentBase implements SharedPreferenc
         if ("viewport_height".equals(key))
             return;
 
+        if ("viewport_extra".equals(key))
+            return;
+
         if ("favicon_uri".equals(key))
             return;
 
@@ -2643,6 +2670,9 @@ public class FragmentOptionsMisc extends FragmentBase implements SharedPreferenc
             int dvh = WebViewEx.getDefaultViewportHeight(getContext());
             int vh = prefs.getInt("viewport_height", dvh);
             etViewportHeight.setText(Integer.toString(vh));
+
+            int extra = prefs.getInt("viewport_extra", 0);
+            etViewportExtra.setText(Integer.toString(vh));
 
             swIgnoreFormattedSize.setChecked(prefs.getBoolean("ignore_formatted_size", false));
             swShowRecent.setChecked(prefs.getBoolean("show_recent", false));

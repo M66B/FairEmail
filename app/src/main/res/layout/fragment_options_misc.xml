@@ -1411,6 +1411,29 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/tvViewportHeight" />
 
+                <TextView
+                    android:id="@+id/tvViewportExtra"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginEnd="48dp"
+                    android:text="@string/title_advanced_viewport_extra"
+                    android:textAppearance="@style/TextAppearance.AppCompat.Small"
+                    android:textColor="?android:attr/textColorPrimary"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/etViewportHeight" />
+
+                <EditText
+                    android:id="@+id/etViewportExtra"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:textAppearance="@style/TextAppearance.AppCompat.Small"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/tvViewportExtra" />
+
                 <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/swIgnoreFormattedSize"
                     android:layout_width="0dp"
@@ -1420,7 +1443,7 @@
                     android:text="@string/title_advanced_ignore_formatted_size"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/etViewportHeight"
+                    app:layout_constraintTop_toBottomOf="@id/etViewportExtra"
                     app:switchPadding="12dp" />
 
                 <androidx.appcompat.widget.SwitchCompat

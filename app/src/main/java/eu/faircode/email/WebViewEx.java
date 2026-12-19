@@ -57,6 +57,7 @@ public class WebViewEx extends WebView implements DownloadListener, View.OnLongC
     private int height;
     private int maxHeight;
     private int viewportHeight;
+    private int extraHeight;
     private final int touchSlop;
     private IWebView intf;
     private Runnable onPageLoaded;
@@ -73,6 +74,7 @@ public class WebViewEx extends WebView implements DownloadListener, View.OnLongC
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         this.viewportHeight = prefs.getInt("viewport_height", getDefaultViewportHeight(context));
+        this.extraHeight = Helper.dp2pixels(context, prefs.getInt("viewport_extra", 0));
         boolean overview_mode = prefs.getBoolean("overview_mode", false);
         boolean safe_browsing = prefs.getBoolean("safe_browsing", false);
 
@@ -288,16 +290,23 @@ public class WebViewEx extends WebView implements DownloadListener, View.OnLongC
     }
 
     @Override
-    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        if (viewportHeight == 0)
-            heightMeasureSpec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
-        else
-            heightMeasureSpec = MeasureSpec.makeMeasureSpec(viewportHeight, MeasureSpec.AT_MOST);
+    protected void onMeasure(int widthMeasureSpec, int contentHeightSpec) {
+        int parentHeightSpec = contentHeightSpec;
 
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+        if (viewportHeight == 0)
+            contentHeightSpec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+        else
+            contentHeightSpec = MeasureSpec.makeMeasureSpec(viewportHeight, MeasureSpec.AT_MOST);
+
+        super.onMeasure(widthMeasureSpec, contentHeightSpec);
 
         int mh = getMeasuredHeight();
         Log.i("Measured height=" + mh + " last=" + height + "/" + maxHeight + " ch=" + getContentHeight());
+
+        if (extraHeight != 0) {
+            setMeasuredDimension(getMeasuredWidthAndState(), resolveSize(mh + extraHeight, parentHeightSpec));
+            Log.i("Adjusted height=" + (mh + extraHeight));
+        }
     }
 
     @Override
@@ -593,7 +602,10 @@ public class WebViewEx extends WebView implements DownloadListener, View.OnLongC
                     ex.getMessage() != null &&
                     ex.getMessage().contains("Unable to create layer")) {
                 SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-                prefs.edit().putInt("viewport_height", DEFAULT_VIEWPORT_HEIGHT).commit();
+                prefs.edit()
+                        .putInt("viewport_height", DEFAULT_VIEWPORT_HEIGHT)
+                        .putInt("viewport_extra", 0)
+                        .commit();
             } else
                 checkLayer(context, ex.getCause());
         } catch (Throwable ignored) {
