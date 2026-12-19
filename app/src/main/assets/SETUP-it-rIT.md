@@ -1,41 +1,41 @@
 # Guida alla configurazione
 
-Configurare FairEmail è semplice. Aggiungi almeno un profilo (account di posta) per ricevere le email e almeno un'identità se vuoi inviarle. La configurazione rapida aggiungerà un profilo e un'identità in modalità guidata (valida per i principali provider di posta).
+Configurare FairEmail è semplice. Aggiungi almeno un account per ricevere le email e almeno un'identità se vuoi inviarle. Con i principali provider di posta, la configurazione rapida aggiunge un account e un'identità in un solo passaggio.
 
 ## Requisiti
 
-È necessaria una connessione internet per configurare i profili e le identità.
+È necessaria una connessione internet per configurare gli account e le identità.
 
 ## Configurazione rapida
 
-Seleziona il tuo provider dalla lista o tocca *Altri provider*, inserisci i tuoi dati di accesso e infine tocca *Controlla*.
+Seleziona il tuo provider dalla lista o tocca *Altro provider*, inserisci i tuoi dati di accesso e infine tocca *Controlla*.
 
-non sarà necessario configurare altro.
+Funziona con la maggior parte dei provider di posta.
 
-Se la configurazione rapida non funziona, dovrai impostare manualmente un profilo e un'identità: leggi le istruzioni qui sotto.
+Se la configurazione rapida non funziona, dovrai impostare manualmente un account e un'identità: leggi le istruzioni qui sotto.
 
-## Configura il profilo - per ricevere le email
+## Configura l'account - per ricevere le email
 
-Per aggiungere un profilo, tocca *Configurazione manuale e altre opzioni*, tocca *Profili* e il pulsante 'più' in fondo e seleziona IMAP (o POP3). Seleziona un provider dall'elenco, inserisci il nome utente, che è quasi sempre il tuo indirizzo email, e la tua password. Tocca *Controlla* per collegare FairEmail al server e recuperare l'elenco delle cartelle di posta. Controlla le cartelle selezionate, poi conferma l'aggiunta dell'account con il tasto *Salva*.
+Per aggiungere un account, tocca *Configurazione manuale e opzioni dell'account*, poi *Account*, quindi il pulsante + in basso e infine IMAP (o POP3). Seleziona un provider dall'elenco, inserisci il nome utente, che è quasi sempre il tuo indirizzo email, e la tua password. Tocca *Controlla* per collegare FairEmail al server e recuperare l'elenco delle cartelle di posta. Controlla le cartelle di sistema selezionate, poi tocca *Salva* per aggiungere l'account.
 
-I provider di posta sono migliaia: se il tuo non è nell'elenco, seleziona *Personalizzato*. Inserisci il nome del dominio (es. *gmail.com*) e tocca *Scarica le impostazioni*. Se il tuo provider supporta [auto-discovery](https://tools.ietf.org/html/rfc6186), FairEmail compilerà il nome dell'host e il numero di porta; altrimenti cerca le impostazioni più recenti sul sito del tuo provider. I parametri obbligatori sono: host IMAP, numero di porta e protocollo di crittografia (SSL/TLS o STARTTLS). Clicca [qui](https://github.com/M66B/FairEmail/blob/master/FAQ.md#authorizing-accounts) se ti occorrono altre informazioni.
+I provider di posta sono migliaia: se il tuo non è nell'elenco, seleziona *Personalizzato*. Inserisci il nome del dominio, ad esempio *gmail.com*, e tocca *Scarica impostazioni*. Se il tuo provider supporta [auto-discovery](https://tools.ietf.org/html/rfc6186), FairEmail compilerà il nome dell'host e il numero di porta; altrimenti cerca le impostazioni più recenti sul sito del tuo provider. I parametri obbligatori sono: host IMAP, numero di porta e protocollo di crittografia (SSL/TLS o STARTTLS). Per maggiori informazioni, vedi [qui](https://github.com/M66B/FairEmail/blob/master/FAQ.md#authorizing-accounts).
 
 ## Configura l'identità - per inviare le email
 
-Per aggiungere un'identità, tocca *Configurazione manuale e altre opzioni*, poi *Identità* e infine il pulsante + ('più') in fondo. Inserisci il tuo nome (quello che apparirà ai destinatari come mittente), poi scegli un account a cui collegarlo. Tocca *Salva* per aggiungere l'identità.
+Allo stesso modo, per aggiungere un'identità, tocca *Configurazione manuale e opzioni dell'account*, poi *Identità* e infine il pulsante + in basso. Inserisci il tuo nome, quello che vuoi che appaia ai destinatari come mittente, poi scegli un account a cui collegarlo. Tocca *Salva* per aggiungere l'identità.
 
-Se il profilo è stato configurato manualmente, potresti dover configurare manualmente anche l'identità. Inserisci il nome del dominio, ad esempio *gmail.com* e tocca *Scarica le impostazioni*. Se il tuo provider supporta [auto-discovery](https://tools.ietf.org/html/rfc6186), FairEmail compilerà il nome dell'host e il numero di porta; altrimenti cerca le impostazioni più recenti sul sito del tuo provider. I parametri obbligatori sono: host IMAP, numero di porta e protocollo di crittografia (SSL/TLS o STARTTLS).
+Se l'account è stato configurato manualmente, probabilmente devi configurare a mano anche l'identità. Inserisci il nome del dominio, ad esempio *gmail.com*, e tocca *Scarica impostazioni*. Se il tuo provider supporta [auto-discovery](https://tools.ietf.org/html/rfc6186), FairEmail compilerà il nome dell'host e il numero di porta; altrimenti cerca le impostazioni più recenti sul sito del tuo provider. I parametri obbligatori sono: host SMTP, numero di porta e protocollo di crittografia (SSL/TLS o STARTTLS).
 
 Per l'utilizzo degli alias, vedi [questa FAQ](https://github.com/M66B/FairEmail/blob/master/FAQ.md#FAQ9).
 
-## Configura l'accesso ai contatti (Rubrica di sistema)
+## Concedi le autorizzazioni - per accedere ai contatti
 
-Se vuoi cercare gli indirizzi email dei tuoi contatti Google, visualizzare le foto e rendere più semplice l'interazione con la rubrica di sistema, dovrai autorizzare FairEmail a leggere le informazioni di contatto. Basta toccare *Autorizza* e di seguito *Consenti*.
+Se vuoi cercare gli indirizzi email, vedere le foto dei contatti e così via, devi autorizzare FairEmail a leggere le informazioni dei contatti. Basta toccare *Concedi* e poi *Consenti*.
 
-## Consentire a FairEmail di ricevere le email in tempo reale
+## Disabilita le ottimizzazioni della batteria - per ricevere le email senza interruzioni
 
-Per limitare al massimo l'uso della batteria, Android chiude automaticamente le app in background dopo un certo numero di minuti. Le uniche app che possono funzionare in background sono quelle di sistema e quelle a cui l'utente concede le autorizzazioni necessarie. Tocca *Gestisci* e segui le istruzioni.
+Nelle versioni recenti, per ridurre il consumo della batteria Android sospende le app quando lo schermo resta spento per un po'. Se vuoi ricevere le nuove email senza ritardi, disabilita le ottimizzazioni della batteria per FairEmail. Tocca *Gestisci* e segui le istruzioni.
 
-## Altro
+## Domande o problemi
 
-Se hai una domanda o un problema, sei pregato di [controllare qui](https://github.com/M66B/FairEmail/blob/master/FAQ.md) per trovare una risposta o chiedere assistenza.
+Se hai una domanda o un problema, [consulta questa pagina](https://github.com/M66B/FairEmail/blob/master/FAQ.md) per trovare aiuto.

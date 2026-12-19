@@ -504,6 +504,8 @@
     <string name="title_advanced_open_safe">Nur sichere Verbindungen öffnen</string>
     <string name="title_advanced_http_redirect">Verbindungsumleitung zulassen</string>
     <string name="title_advanced_bouncy_castle">Sicheren Socket-Anbieter (JSSE) von »Bouncy Castle« verwenden</string>
+    <string name="title_advanced_bouncy_castle_remark">Das Aktivieren dieser Option kann zu Verbindungsproblemen führen</string>
+    <string name="title_advanced_pq_only">Nur Post-Quanten-Verschlüsselung</string>
     <string name="title_advanced_local_network">LAN-Berechtigungen</string>
     <string name="title_advanced_manage_connectivity">Konnektivität verwalten</string>
     <string name="title_advanced_caption_general">Allgemein</string>
@@ -859,6 +861,7 @@
     <string name="title_advanced_cleanup">Bereinigen</string>
     <string name="title_advanced_last_cleanup">Letzte Bereinigung: %1$s</string>
     <string name="title_advanced_google_backup">Androids Datensicherung verwenden</string>
+    <string name="title_advanced_google_backup_remark">Sicherungen werden nur dann durchgeführt, wenn das Gerät durch den Sperrbildschirm geschützt ist</string>
     <string name="title_advanced_app">Android-App-Einstellungen</string>
     <string name="title_advanced_more">Weitere Optionen</string>
     <string name="title_advanced_main_log">Hauptprotokollierung</string>
@@ -988,6 +991,8 @@
     <string name="title_advanced_edit_name">Namen bearbeiten</string>
     <string name="title_advanced_create_alias">Alias-Adresse erstellen</string>
     <string name="title_advanced_create_alias_remark">In vielen Fällen muss eine Alias-Adresse zunächst über die Website des E-Mail-Anbieters verifiziert werden</string>
+    <string name="title_advanced_import_aliases">Aliasse importieren</string>
+    <string name="title_advanced_import_aliases_new">Neuer Alias: %1$s</string>
     <string name="title_create_folder">Ordner erstellen</string>
     <string name="title_create_folder_name">Ordnername</string>
     <string name="title_create_folder_parent">Übergeordneter Ordner</string>
