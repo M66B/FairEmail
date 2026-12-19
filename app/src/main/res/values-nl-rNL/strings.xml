@@ -495,7 +495,6 @@ U zult de meeste opties niet nodig hebben en aangezien sommige opties vrij speci
     <string name="title_advanced_http_redirect">Verbindingsomleiding toestaan</string>
     <string name="title_advanced_bouncy_castle">Gebruik de secure socket provider van Bouncy Castle (JSSE)</string>
     <string name="title_advanced_bouncy_castle_remark">Dit inschakelen kan leiden tot verbindingsproblemen</string>
-    <string name="title_advanced_fips_mode">TLS-beperkingen toepassen</string>
     <string name="title_advanced_pq_only">Alleen Post Quantum-encryptie</string>
     <string name="title_advanced_local_network">Lokale netwerkrechten</string>
     <string name="title_advanced_manage_connectivity">Beheer connectiviteit</string>

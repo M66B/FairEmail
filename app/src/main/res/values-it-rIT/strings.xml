@@ -558,7 +558,7 @@
     <string name="title_advanced_highlight_unread">Evidenzia i messaggi da leggere</string>
     <string name="title_advanced_account_color">Mostra una striscia colorata o un punto colorato</string>
     <string name="title_advanced_account_color_size">Spessore della striscia colorata</string>
-    <string name="title_advanced_avatars">Mostra le foto di contatto</string>
+    <string name="title_advanced_avatars">Mostra le foto dei contatti</string>
     <string name="title_advanced_bimi">Mostra il logo del mittente (BIMI, Brand Indicators for Message Identification)</string>
     <string name="title_advanced_bimi_vmc">Richiedi un certificato VMC valido</string>
     <string name="title_advanced_bimi_unverified">Mittente non verificato</string>
@@ -577,7 +577,7 @@
     <string name="title_advanced_color_value">Luminosità: %1$s %%</string>
     <string name="title_advanced_color_threshold">Soglia del colore della lettera: %1$s %%</string>
     <string name="title_advanced_name_email">Mostra nomi e indirizzi email</string>
-    <string name="title_advanced_replace_name">Preferisci un nome di contatto a un nome inviato</string>
+    <string name="title_advanced_replace_name">Preferisci il nome in rubrica a quello indicato dal mittente</string>
     <string name="title_advanced_only_name">Mostra solo i nomi dei contatti</string>
     <string name="title_advanced_distinguish_contacts">Sottolinea il mittente quando è in rubrica</string>
     <string name="title_advanced_show_recipients">Mostra i destinatari nell\'intestazione del messaggio</string>
@@ -1572,7 +1572,7 @@
     <string name="title_media_toolbar">Barra multimediale</string>
     <string name="title_manage_android_contacts">Gestisci i contatti di Android</string>
     <string name="title_manage_local_contacts">Gestione dei contatti locali</string>
-    <string name="title_insert_contact_group">Inserisci gruppo di contatto</string>
+    <string name="title_insert_contact_group">Inserisci gruppo di contatti</string>
     <string name="title_insert_template">Inserisci modello</string>
     <string name="title_create_template">Crea modello</string>
     <string name="title_select_default_identity">Seleziona l\'indirizzo predefinito</string>
@@ -2210,7 +2210,7 @@
     <string name="title_widget_semi_transparent">Sfondo semitrasparente</string>
     <string name="title_widget_count_top">Mostra in alto il conteggio dei messaggi non letti</string>
     <string name="title_widget_subject_lines">Numero massimo di righe dell\'oggetto</string>
-    <string name="title_widget_avatars">Mostra gli avatar del contatto</string>
+    <string name="title_widget_avatars">Mostra gli avatar dei contatti</string>
     <string name="title_widget_account_name">Mostra il nome dell\'account</string>
     <string name="title_widget_caption">Mostra titolo</string>
     <string name="title_widget_refresh">Mostra il pulsante ricarica messaggi</string>
