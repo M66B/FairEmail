@@ -36,10 +36,13 @@ For support you can use [the contact form](https://contact.faircode.eu/?product=
 
 ### Next version (Work in progress)
 
+### 1.2345 2026-12-19
+
 * Added [EasyPrivacy](https://easylist.to/) (privacy settings tab page)
-* Added header to shared messages
 * Improved S/MIME EC keys support
 * Small improvements and minor bug fixes
+* Updated [Public Suffix List](https://github.com/publicsuffix/list)
+* Updated [translations](https://crowdin.com/project/open-source-email)
 
 ### 1.2344 2026-12-12
 
