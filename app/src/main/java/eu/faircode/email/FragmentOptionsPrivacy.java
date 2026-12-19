@@ -356,6 +356,8 @@ public class FragmentOptionsPrivacy extends FragmentBase implements SharedPrefer
             @Override
             public void onCheckedChanged(CompoundButton compoundButton, boolean checked) {
                 prefs.edit().putBoolean("disable_tracking", checked).apply();
+                swDisconnectImages.setEnabled(checked);
+                swEasyPrivacyImages.setEnabled(checked);
             }
         });
 
@@ -748,7 +750,9 @@ public class FragmentOptionsPrivacy extends FragmentBase implements SharedPrefer
             swConfirmHtml.setChecked(prefs.getBoolean("confirm_html", true));
             swAskHtml.setChecked(prefs.getBoolean("ask_html", true));
             swAskHtml.setEnabled(swConfirmHtml.isChecked());
-            swDisableTracking.setChecked(prefs.getBoolean("disable_tracking", true));
+
+            boolean tracking = prefs.getBoolean("disable_tracking", true);
+            swDisableTracking.setChecked(tracking);
 
             String pin = prefs.getString("pin", null);
             btnPin.setCompoundDrawablesRelativeWithIntrinsicBounds(
@@ -797,6 +801,9 @@ public class FragmentOptionsPrivacy extends FragmentBase implements SharedPrefer
             swEasyPrivacyAutoUpdate.setChecked(prefs.getBoolean("easyprivacy_auto_update", false));
             swEasyPrivacyLinks.setChecked(prefs.getBoolean("easyprivacy_links", false));
             swEasyPrivacyImages.setChecked(prefs.getBoolean("easyprivacy_images", false));
+
+            swDisconnectImages.setEnabled(tracking);
+            swEasyPrivacyImages.setEnabled(tracking);
 
             String mnemonic = prefs.getString("wipe_mnemonic", null);
             swMnemonic.setChecked(mnemonic != null);
