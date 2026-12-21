@@ -3865,6 +3865,11 @@ public class HtmlHelper {
                                 ssb.append('\n');
 
                                 int l = ssb.length() - 1;
+                                // An enclosing element with its own font size applies it after its children
+                                Element sizeScope = element.parent().closest(
+                                        "[x-font-size-rel], [x-font-size-abs], big, small, h1, h2, h4, h5, h6");
+                                int scopeStart = (sizeScope != null && sizeScope.hasAttr("start-index")
+                                        ? Integer.parseInt(sizeScope.attr("start-index")) : 0);
                                 List<Object> spans = new ArrayList<>();
                                 spans.addAll(Arrays.asList(ssb.getSpans(l, l, AbsoluteSizeSpan.class)));
                                 spans.addAll(Arrays.asList(ssb.getSpans(l, l, RelativeSizeSpan.class)));
@@ -3872,7 +3877,7 @@ public class HtmlHelper {
                                     int s = ssb.getSpanStart(span);
                                     int e = ssb.getSpanEnd(span);
                                     int f = ssb.getSpanFlags(span);
-                                    if (e == l) {
+                                    if (e == l && s >= scopeStart) {
                                         ssb.removeSpan(span);
                                         if (span instanceof AbsoluteSizeSpan) {
                                             int size = ((AbsoluteSizeSpan) span).getSize();
