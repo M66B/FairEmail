@@ -348,7 +348,7 @@ public class ContactInfo {
 
         // Favicon
         if (info.bitmap == null &&
-                (bimi || gravatars || libravatars || favicons) &&
+                (bimi || gravatars || libravatars || ddg_icons || favicons) &&
                 !EntityFolder.JUNK.equals(folderType)) {
             String d = UriHelper.getEmailDomain(info.email);
             if (d != null) {
