@@ -348,7 +348,7 @@ public class ContactInfo {
 
         // Favicon
         if (info.bitmap == null &&
-                (bimi || gravatars || libravatars || ddg_icons || favicons) &&
+                (bimi || gravatars || libravatars || ddg_icons || !TextUtils.isEmpty(favicon_uri) || favicons) &&
                 !EntityFolder.JUNK.equals(folderType)) {
             String d = UriHelper.getEmailDomain(info.email);
             if (d != null) {
@@ -439,6 +439,19 @@ public class ContactInfo {
                                 }
                             }));
 
+                        if (!TextUtils.isEmpty(favicon_uri) && (!favicons_dmarc || dmarc))
+                            futures.add(Helper.getDownloadTaskExecutor().submit(new Callable<Favicon>() {
+                                @Override
+                                public Favicon call() throws Exception {
+                                    String parent = UriHelper.getRootDomain(context, domain);
+                                    String uri = favicon_uri.replace("{domain}", Uri.encode(parent));
+                                    Log.i("Favicon uri=" + uri);
+                                    Favicon alt = getFavicon(new URL(uri), null, scaleToPixels, context);
+                                    alt.type = "uri";
+                                    return alt;
+                                }
+                            }));
+
                         if (favicons) {
                             String host = domain;
                             while (host.indexOf('.') > 0) {
@@ -490,19 +503,6 @@ public class ContactInfo {
                                 host = host.substring(dot + 1);
                             }
                         }
-
-                        if (!TextUtils.isEmpty(favicon_uri) && (!favicons_dmarc || dmarc))
-                            futures.add(Helper.getDownloadTaskExecutor().submit(new Callable<Favicon>() {
-                                @Override
-                                public Favicon call() throws Exception {
-                                    String parent = UriHelper.getRootDomain(context, domain);
-                                    String uri = favicon_uri.replace("{domain}", Uri.encode(parent));
-                                    Log.i("Favicon uri=" + uri);
-                                    Favicon alt = getFavicon(new URL(uri), null, scaleToPixels, context);
-                                    alt.type = "uri";
-                                    return alt;
-                                }
-                            }));
 
                         Throwable ex = null;
                         for (Future<Favicon> future : futures)
