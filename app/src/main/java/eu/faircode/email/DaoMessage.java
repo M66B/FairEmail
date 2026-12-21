@@ -699,6 +699,12 @@ public interface DaoMessage {
             " AND NOT content")
     List<EntityMessage> getMessagesWithoutContent(long folder, Long received);
 
+    @Query("SELECT id FROM message" +
+            " WHERE account = :account AND folder = :folder" +
+            " AND content = 1 AND ui_hide = 0 AND id <> :id" +
+            " ORDER BY id DESC LIMIT :limit")
+    Cursor getMessagesByFolder(long account, long folder, long id, int limit);
+
     @Query("SELECT uid FROM message" +
             " WHERE folder = :folder" +
             " AND ui_deleted" +
