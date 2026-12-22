@@ -3904,7 +3904,7 @@ FairEmail provides common text formatting (bold, italic, underline, text size an
 Alternatively, you can use [Markdown](https://en.wikipedia.org/wiki/Markdown).
 You can enable Markdown support via the three-dot overflow menu at the top right of the message editor.
 
-Please be aware that **normal styling will be ignored** when using Markdown, or, in other words, you can mix.
+Please be aware that **normal styling will be ignored** when using Markdown, or, in other words, you cannot mix.
 
 Markdown is an experimental feature.
 

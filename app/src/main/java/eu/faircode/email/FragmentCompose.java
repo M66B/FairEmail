@@ -3858,6 +3858,9 @@ public class FragmentCompose extends FragmentBase {
     }
 
     private void onAddAttachment(List<UriType> uris, boolean image, int resize, boolean resize_width_only, boolean privacy, boolean focus) {
+        if (image && markdown)
+            onMenuMarkdown();
+
         Bundle args = new Bundle();
         args.putLong("id", working);
         args.putParcelableArrayList("uris", new ArrayList<>(uris));
