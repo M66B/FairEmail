@@ -13,8 +13,9 @@ The main problem is that more features now make more people unhappy than happy.
 Therefore, [the rules for new features](https://github.com/M66B/FairEmail/blob/master/FAQ.md#get-support) will be strictly followed from today.
 
 You can track the development of the average Play Store rating [here](https://email.faircode.eu/status/rating.html).
-Unfortunately, the average rating is consistently dropping, and that is not exactly motivating.
-Server problems are usually the cause of bad reviews.
+Unfortunately, the average rating keeps dropping, which is not exactly motivating.
+It seems that more people dislike the app than like it.
+Since there are plenty of other, more enjoyable things for me to do, I am limiting the time I invest in this project.
 
 No worries, the app will [continue to be maintained](https://github.com/M66B/FairEmail/commits/) and supported as usual.
 
@@ -35,6 +36,8 @@ For support you can use [the contact form](https://contact.faircode.eu/?product=
 ### [Elopteryx](https://en.wikipedia.org/wiki/Elopteryx)
 
 ### Next version (Work in progress)
+
+* Small improvements and minor bug fixes
 
 ### 1.2345 2026-12-19
 
