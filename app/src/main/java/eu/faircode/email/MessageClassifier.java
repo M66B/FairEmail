@@ -21,7 +21,6 @@ package eu.faircode.email;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.database.Cursor;
 import android.os.Build;
 import android.text.TextUtils;
 import android.util.JsonReader;
@@ -39,463 +38,465 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.TreeMap;
 
 import javax.mail.Address;
 import javax.mail.internet.InternetAddress;
 
 public class MessageClassifier {
+    private static boolean loaded = false;
+    private static boolean dirty = false;
+    private static boolean newerVersion = false;
+    private static final Map<Long, Map<String, LinkedHashMap<Long, List<Integer>>>> classMessages = new HashMap<>();
+    private static final Map<Long, Map<Integer, Map<String, Frequency>>> wordClassFrequency = new HashMap<>();
+    private static final Map<String, Integer> wordIndex = new LinkedHashMap<>();
+
     private static final int VERSION = 5;
     private static final int MAX_WORDS = 1000;
-    private static final int MAX_EXAMPLES_PER_FOLDER = 256;
-    private static final int MIN_EXAMPLES = 3;
-    private static final int MAX_LEGACY_WEIGHT = 32;
-    private static final int RECOVERY_EXAMPLES = 32;
-    private static final int RECOVERY_SCAN_LIMIT = 128;
+    private static final int MAX_MESSAGES_PER_CLASS = 256;
+    private static final int MIN_MESSAGES_PER_CLASS = 3;
 
-    private static Model model = new Model();
-    private static boolean loaded;
-    private static boolean dirty;
-    private static boolean newerVersion;
-
-    static void classify(EntityMessage message, EntityFolder folder, boolean added, Context context) {
+    static synchronized void classify(EntityMessage message, EntityFolder folder, boolean added, Context context) {
         try {
-            EntityFolder target = updateModel(message, folder, added, context);
-            if (target != null && queueMove(DB.getInstance(context), context, message, folder, target))
-                message.ui_hide = true;
+            Long account = folder.account;
+            Long id = message.id;
+            if (account == null || id == null || !Objects.equals(message.account, account))
+                return;
+
+            if (!added) {
+                load(context);
+                forget(account, folder.name, id);
+                return;
+            }
+
+            if (!isEnabled(context))
+                return;
+
+            if (!folder.auto_classify_source)
+                return;
+
+            if (message.ui_hide)
+                return;
+
+            long start = new Date().getTime();
+
+            load(context);
+            Map<Long, List<Integer>> examples = getExamples(account, folder.name);
+            if (newerVersion || (examples != null && examples.containsKey(id)))
+                return;
+
+            List<String> texts = getTexts(message, context);
+            if (texts.isEmpty())
+                return;
+
+            State state = new State();
+            String classified = classify(message, folder.name, texts, state, context);
+            if (state.wordCount == 0)
+                return;
+
+            // Score before adding this message to its source folder.
+            remember(account, folder.name, id, state.words);
+
+            boolean notJunk = message.isNotJunk(context);
+
+            long elapsed = new Date().getTime() - start;
+            EntityLog.log(context, EntityLog.Type.Classification, message,
+                    "Classifier" +
+                            " folder=" + folder.account + ":" + folder.name + ":" + folder.type +
+                            " message=" + message.id + "/" + !TextUtils.isEmpty(message.msgid) +
+                            " keyword=" + message.hasKeyword(MessageHelper.FLAG_CLASSIFIED) +
+                            " filtered=" + message.hasKeyword(MessageHelper.FLAG_FILTERED) +
+                            " notJunk=" + notJunk +
+                            "@" + new Date(message.received) +
+                            ":" + message.subject +
+                            " class=" + classified +
+                            " re=" + message.auto_classified +
+                            " elapsed=" + elapsed);
+
+            // Auto classify message
+            if (classified != null &&
+                    !classified.equals(folder.name) &&
+                    !TextUtils.isEmpty(message.msgid) &&
+                    !message.hasKeyword(MessageHelper.FLAG_CLASSIFIED) &&
+                    (!message.hasKeyword(MessageHelper.FLAG_FILTERED) || BuildConfig.DEBUG) &&
+                    !EntityFolder.JUNK.equals(folder.type)) {
+                boolean pro = ActivityBilling.isPro(context);
+
+                DB db = DB.getInstance(context);
+                try {
+                    db.beginTransaction();
+
+                    EntityFolder dest = db.folder().getFolderByName(folder.account, classified);
+                    if (dest != null && dest.auto_classify_target &&
+                            (pro || EntityFolder.JUNK.equals(dest.type)) &&
+                            (!EntityFolder.JUNK.equals(dest.type) || !notJunk)) {
+                        EntityOperation.queue(context, message, EntityOperation.KEYWORD, MessageHelper.FLAG_CLASSIFIED, true);
+                        EntityOperation.queue(context, message, EntityOperation.MOVE, dest.id, false, true);
+                        message.ui_hide = true;
+                    }
+
+                    db.setTransactionSuccessful();
+                } finally {
+                    db.endTransaction();
+                }
+            }
         } catch (Throwable ex) {
             Log.e(ex);
         }
     }
 
-    private static synchronized EntityFolder updateModel(
-            EntityMessage message, EntityFolder folder, boolean added, Context context) throws IOException {
-        Long account = folder.account;
-        Long folderId = folder.id;
-        Long messageId = message.id;
-        if (account == null || folderId == null || messageId == null || !Objects.equals(message.account, account))
-            return null;
+    @NonNull
+    private static List<String> getTexts(@NonNull EntityMessage message, @NonNull Context context) throws IOException {
+        List<String> texts = new ArrayList<>();
 
-        if (!added) {
-            if (loaded || hasSnapshot(context)) {
-                load(context);
-                FolderStats stats = model.folders.get(folderId);
-                if (stats != null && stats.account == account && stats.remove(messageId))
-                    dirty = true;
-            }
-            return null;
+        File file = message.getFile(context);
+        if (!file.exists())
+            return texts;
+
+        List<Address> addresses = new ArrayList<>();
+        if (message.from != null)
+            addresses.addAll(Arrays.asList(message.from));
+        if (message.to != null)
+            addresses.addAll(Arrays.asList(message.to));
+        if (message.cc != null)
+            addresses.addAll(Arrays.asList(message.cc));
+        if (message.bcc != null)
+            addresses.addAll(Arrays.asList(message.bcc));
+        if (message.reply != null)
+            addresses.addAll(Arrays.asList(message.reply));
+        if (message.return_path != null)
+            addresses.addAll(Arrays.asList(message.return_path));
+
+        for (Address address : addresses) {
+            String email = ((InternetAddress) address).getAddress();
+            String name = ((InternetAddress) address).getPersonal();
+            if (!TextUtils.isEmpty(email))
+                texts.add(email);
+            if (!TextUtils.isEmpty(name))
+                texts.add(name);
         }
 
-        if (!isEnabled(context) || !folder.auto_classify_source || message.ui_hide)
-            return null;
+        if (message.subject != null)
+            texts.add(message.subject);
 
-        load(context);
-        if (newerVersion)
-            return null;
+        String text = HtmlHelper.getFullText(context, file);
+        if (text != null)
+            texts.add(text);
 
+        return texts;
+    }
+
+    private static String classify(EntityMessage message, String currentClass, List<String> texts, State state, Context context) {
         DB db = DB.getInstance(context);
-        recoverNextFolder(db, context, account, messageId);
+        removeInvalidClasses(db, message.account);
 
-        String identity = serverIdentity(message);
-        FolderStats current = model.folders.get(folderId);
-        if (current != null && current.account == account && current.contains(messageId, identity)) {
-            if (current.link(messageId, identity))
-                dirty = true;
-            return null;
+        Log.i("Classifier texts=" + texts.size());
+        for (String text : texts) {
+            // First word
+            processWord(message.account, null, state);
+
+            // Process words
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+                java.text.BreakIterator boundary = java.text.BreakIterator.getWordInstance();
+                boundary.setText(text);
+                int start = boundary.first();
+                for (int end = boundary.next(); end != java.text.BreakIterator.DONE; end = boundary.next()) {
+                    String word = text.substring(start, end);
+                    processWord(message.account, word, state);
+                    if (state.wordCount >= MAX_WORDS)
+                        break;
+                    start = end;
+                }
+            } else {
+                // The ICU break iterator works better for Chinese texts
+                android.icu.text.BreakIterator boundary = android.icu.text.BreakIterator.getWordInstance();
+                boundary.setText(text);
+                int start = boundary.first();
+                for (int end = boundary.next(); end != android.icu.text.BreakIterator.DONE; end = boundary.next()) {
+                    String word = text.substring(start, end);
+                    processWord(message.account, word, state);
+                    if (state.wordCount >= MAX_WORDS)
+                        break;
+                    start = end;
+                }
+            }
+            if (state.wordCount >= MAX_WORDS)
+                break;
         }
 
-        Set<String> words = getWords(message, context);
-        if (words.isEmpty())
+        processWord(message.account, null, state);
+
+        Map<String, LinkedHashMap<Long, List<Integer>>> classes = classMessages.get(message.account);
+        if (state.wordCount == 0 || classes == null || classes.isEmpty())
             return null;
 
-        EntityFolder target = null;
-        Set<String> classified = model.classified.get(account);
-        if (!model.recovery.containsValue(account) && canMove(message, folder) &&
-                (classified == null || !classified.contains(message.msgid)))
-            target = selectTarget(db, context, message, folder, words);
-
-        // The score uses the model before this message becomes a training example.
-        if (learn(model, account, folderId, messageId, identity, words))
-            dirty = true;
-
-        return target;
-    }
-
-    private static boolean canMove(EntityMessage message, EntityFolder folder) {
-        return !EntityFolder.JUNK.equals(folder.type) &&
-                !TextUtils.isEmpty(message.msgid) &&
-                !message.hasKeyword(MessageHelper.FLAG_CLASSIFIED) &&
-                (!message.hasKeyword(MessageHelper.FLAG_FILTERED) || BuildConfig.DEBUG);
-    }
-
-    private static String serverIdentity(EntityMessage message) {
-        Long uid = message.uid;
-        if (uid == null || uid <= 0 || TextUtils.isEmpty(message.msgid))
-            return null;
-        return uid + ":" + message.msgid;
-    }
-
-    private static EntityFolder selectTarget(
-            DB db, Context context, EntityMessage message, EntityFolder source, Set<String> words) {
-        EntityFolder bestFolder = null;
-        int bestExamples = 0;
-        double best = -1;
-        double second = -1;
-        Iterator<Map.Entry<Long, FolderStats>> iterator = model.folders.entrySet().iterator();
-        while (iterator.hasNext()) {
-            Map.Entry<Long, FolderStats> entry = iterator.next();
-            FolderStats stats = entry.getValue();
-            if (!Objects.equals(stats.account, source.account))
-                continue;
-
-            EntityFolder folder = db.folder().getFolder(entry.getKey());
-            if (!isTrainingFolder(folder, stats.account)) {
-                iterator.remove();
-                dirty = true;
-                continue;
-            }
-            int examples = stats.size();
-            if (examples == 0)
-                continue;
-
-            double score = stats.score(words);
-            EntityLog.log(context, EntityLog.Type.Classification, message,
-                    "Classifier " + folder.name + " score=" + score + " examples=" + examples);
-            if (score > best) {
-                second = best;
-                best = score;
-                bestExamples = examples;
-                bestFolder = folder;
-            } else if (score > second) {
-                second = score;
-            }
+        // Calculate chance per class
+        List<Chance> chances = new ArrayList<>();
+        for (Map.Entry<String, LinkedHashMap<Long, List<Integer>>> entry : classes.entrySet()) {
+            Stat stat = state.classStats.get(entry.getKey());
+            int count = entry.getValue().size();
+            double chance = (stat == null ? 0 : stat.totalFrequency / count / state.wordCount);
+            Chance c = new Chance(entry.getKey(), chance);
+            chances.add(c);
+            if (stat != null)
+                EntityLog.log(context, EntityLog.Type.Classification, message,
+                        "Classifier " + c +
+                                " frequency=" + (Math.round(stat.totalFrequency * 100.0) / 100.0) + "/" + count + " msgs" +
+                                " matched=" + stat.matchedWords + "/" + state.wordCount + " words");
         }
 
-        if (bestFolder == null || second < 0 || bestExamples < MIN_EXAMPLES)
-            return null;
+        if (BuildConfig.DEBUG) {
+            StringBuilder sb = new StringBuilder();
+            for (Integer word : state.words) {
+                if (sb.length() > 0)
+                    sb.append(", ");
+                sb.append(getWord(word));
+            }
+            Log.i("Classifier words=" + state.words.size() + " " + sb);
+        }
+
+        // Sort classes by chance
+        Collections.sort(chances, new Comparator<Chance>() {
+            @Override
+            public int compare(Chance c1, Chance c2) {
+                return -c1.chance.compareTo(c2.chance);
+            }
+        });
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        double minimum = Math.max(0, Math.min(100, prefs.getInt("class_min_probability", 15))) / 100.0;
-        double difference = Math.max(0, Math.min(100, prefs.getInt("class_min_difference", 50))) / 100.0;
-        if (best <= minimum || best - second <= best * difference ||
-                Objects.equals(bestFolder.id, source.id) || !bestFolder.auto_classify_target)
-            return null;
+        double class_min_chance = prefs.getInt("class_min_probability", 15) / 100.0;
+        double class_min_difference = prefs.getInt("class_min_difference", 50) / 100.0;
 
-        return bestFolder;
-    }
-
-    private static boolean queueMove(
-            DB db, Context context, EntityMessage message, EntityFolder source, EntityFolder target) {
-        if (!isEnabled(context))
-            return false;
-
-        boolean pro = ActivityBilling.isPro(context);
-        db.beginTransaction();
-        try {
-            EntityFolder currentSource = db.folder().getFolder(source.id);
-            if (!isTrainingFolder(currentSource, source.account))
-                return false;
-
-            EntityMessage currentMessage = db.message().getMessage(message.id);
-            if (currentMessage == null || currentMessage.ui_hide ||
-                    !Objects.equals(currentMessage.account, source.account) ||
-                    !Objects.equals(currentMessage.folder, source.id) ||
-                    !Objects.equals(currentMessage.msgid, message.msgid) ||
-                    !canMove(currentMessage, currentSource))
-                return false;
-
-            EntityFolder currentTarget = db.folder().getFolder(target.id);
-            if (currentTarget == null || !Objects.equals(currentTarget.account, source.account) ||
-                    !currentTarget.auto_classify_source || !currentTarget.auto_classify_target)
-                return false;
-
-            boolean junk = EntityFolder.JUNK.equals(currentTarget.type);
-            if ((!junk && !pro) || (junk && currentMessage.isNotJunk(context)))
-                return false;
-
-            EntityOperation.queue(context, currentMessage, EntityOperation.KEYWORD, MessageHelper.FLAG_CLASSIFIED, true);
-            EntityOperation.queue(context, currentMessage, EntityOperation.MOVE, currentTarget.id, false, true);
-            db.setTransactionSuccessful();
-            return true;
-        } finally {
-            db.endTransaction();
-        }
-    }
-
-    private static boolean isTrainingFolder(EntityFolder folder, long account) {
-        return folder != null && folder.auto_classify_source && Objects.equals(folder.account, account);
-    }
-
-    private static Set<String> getWords(EntityMessage message, Context context) throws IOException {
-        Set<String> words = new LinkedHashSet<>();
-        File file = message.getFile(context);
-        if (!file.isFile())
-            return words;
-
-        List<String> texts = new ArrayList<>();
-        for (Address[] addresses : Arrays.asList(message.from, message.to, message.cc,
-                message.bcc, message.reply, message.return_path))
-            if (addresses != null)
-                for (Address address : addresses)
-                    if (address instanceof InternetAddress) {
-                        InternetAddress internet = (InternetAddress) address;
-                        texts.add(internet.getAddress());
-                        texts.add(internet.getPersonal());
+        // Special case: pick first best target class
+        if (class_min_difference == 0) {
+            for (Chance chance : chances)
+                if (chance.chance > class_min_chance && classes.get(chance.clazz).size() >= MIN_MESSAGES_PER_CLASS) {
+                    EntityFolder target = db.folder().getFolderByName(message.account, chance.clazz);
+                    if (target != null && target.auto_classify_target) {
+                        Log.i("Classifier current=" + currentClass + " classified=" + chance.clazz);
+                        return chance.clazz;
                     }
-        texts.add(message.subject);
-
-        int remaining = MAX_WORDS;
-        for (String text : texts) {
-            remaining = tokenize(text, remaining, words);
-            if (remaining == 0)
-                return words;
+                }
+            return null;
         }
 
-        tokenize(HtmlHelper.getFullText(context, file), remaining, words);
-        return words;
-    }
-
-    private static int tokenize(String text, int remaining, Set<String> words) {
-        if (TextUtils.isEmpty(text))
-            return remaining;
-
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
-            java.text.BreakIterator boundary = java.text.BreakIterator.getWordInstance();
-            boundary.setText(text);
-            int start = boundary.first();
-            for (int end = boundary.next(); end != java.text.BreakIterator.DONE && remaining > 0; end = boundary.next()) {
-                String word = normalizeWord(text.substring(start, end));
-                if (word != null) {
-                    words.add(word);
-                    remaining--;
-                }
-                start = end;
-            }
-        } else {
-            android.icu.text.BreakIterator boundary = android.icu.text.BreakIterator.getWordInstance();
-            boundary.setText(text);
-            int start = boundary.first();
-            for (int end = boundary.next(); end != android.icu.text.BreakIterator.DONE && remaining > 0; end = boundary.next()) {
-                String word = normalizeWord(text.substring(start, end));
-                if (word != null) {
-                    words.add(word);
-                    remaining--;
-                }
-                start = end;
-            }
-        }
-
-        return remaining;
-    }
-
-    private static String normalizeWord(String text) {
-        String word = text.trim().toLowerCase(Locale.ROOT);
-        if (word.length() < 2)
+        if (chances.size() <= 1)
             return null;
 
-        boolean letter = false;
-        for (int i = 0; i < word.length(); ) {
-            int cp = word.codePointAt(i);
-            if (Character.isDigit(cp))
-                return null;
-            letter |= Character.isLetter(cp);
-            i += Character.charCount(cp);
-        }
+        // Select best class
+        String classification = null;
+        double c0 = chances.get(0).chance;
+        double c1 = chances.get(1).chance;
+        double threshold = c0 * (1.0 - class_min_difference);
+        if (c0 > class_min_chance && c1 < threshold &&
+                classes.get(chances.get(0).clazz).size() >= MIN_MESSAGES_PER_CLASS)
+            classification = chances.get(0).clazz;
 
-        return letter ? word : null;
+        Log.i("Classifier current=" + currentClass +
+                " c0=" + Math.round(c0 * 100 * 100) / 100.0 + ">" + Math.round(class_min_chance * 100) + "%" +
+                " c1=" + Math.round(c1 * 100 * 100) / 100.0 + "<" + Math.round(threshold * 100 * 100) / 100.0 + "%" +
+                " (" + Math.round(class_min_difference * 100) + "%)" +
+                " classified=" + classification);
+
+        return classification;
     }
 
-    private static boolean learn(
-            Model destination, long account, long folder, long message, String identity, Set<String> words) {
-        if (words.isEmpty())
-            return false;
-
-        FolderStats stats = destination.folders.get(folder);
-        if (stats == null || stats.account != account) {
-            stats = new FolderStats(account);
-            destination.folders.put(folder, stats);
+    private static void processWord(long account, String word, State state) {
+        if (word != null) {
+            word = word.trim().toLowerCase();
+            if (word.length() < 2 || word.matches(".*\\d.*"))
+                return;
         }
 
-        return stats.add(message, identity, words);
+        _processWord(account, word == null ? null : getWordIndex(word), state);
     }
 
-    // Take one folder off the queue before attempting recovery.
-    private static void recoverNextFolder(DB db, Context context, Long account, long currentMessage) {
-        Iterator<Map.Entry<Long, Long>> iterator = model.recovery.entrySet().iterator();
+    private static void _processWord(long account, Integer word, State state) {
+        if (word == null && !state.words.isEmpty() && state.words.get(state.words.size() - 1) == null)
+            return;
+
+        state.words.add(word);
+        if (word != null)
+            state.wordCount++;
+
+        if (state.words.size() < 3)
+            return;
+
+        Integer before = state.words.get(state.words.size() - 3);
+        Integer current = state.words.get(state.words.size() - 2);
+        Integer after = state.words.get(state.words.size() - 1);
+
+        if (current == null)
+            return;
+
+        Map<Integer, Map<String, Frequency>> frequencies = wordClassFrequency.get(account);
+        Map<String, Frequency> classFrequency = (frequencies == null ? null : frequencies.get(current));
+        if (classFrequency == null)
+            return;
+
+        for (String clazz : classFrequency.keySet()) {
+            Frequency frequency = classFrequency.get(clazz);
+            if (frequency.count <= 0)
+                continue;
+
+            Stat stat = state.classStats.get(clazz);
+            if (stat == null) {
+                stat = new Stat();
+                state.classStats.put(clazz, stat);
+            }
+
+            double weight = 1.0;
+            int maximum = 1;
+            if (before != null) {
+                Integer b = frequency.before.get(before);
+                weight += (b == null ? 0 : 2.0 * b / frequency.count);
+                maximum += 2;
+            }
+            if (after != null) {
+                Integer a = frequency.after.get(after);
+                weight += (a == null ? 0 : 2.0 * a / frequency.count);
+                maximum += 2;
+            }
+            double f = (frequency.count - frequency.duplicates) * weight / maximum;
+
+            stat.totalFrequency += f;
+            stat.matchedWords++;
+        }
+    }
+
+    private static int getWordIndex(String word) {
+        Integer index = wordIndex.get(word);
+        if (index == null) {
+            index = wordIndex.size();
+            wordIndex.put(word, index);
+        }
+        return index;
+    }
+
+    private static String getWord(Integer index) {
+        if (index == null)
+            return "<null>";
+        if (index < 0 || index >= wordIndex.size())
+            return "<" + index + ">";
+        return new ArrayList<>(wordIndex.keySet()).get(index);
+    }
+
+    private static Map<Long, List<Integer>> getExamples(long account, String clazz) {
+        Map<String, LinkedHashMap<Long, List<Integer>>> classes = classMessages.get(account);
+        return (classes == null ? null : classes.get(clazz));
+    }
+
+    private static void remember(long account, String clazz, long id, List<Integer> words) {
+        Map<String, LinkedHashMap<Long, List<Integer>>> classes = classMessages.get(account);
+        if (classes == null) {
+            classes = new HashMap<>();
+            classMessages.put(account, classes);
+            wordClassFrequency.put(account, new HashMap<>());
+        }
+
+        LinkedHashMap<Long, List<Integer>> examples = classes.get(clazz);
+        if (examples == null) {
+            examples = new LinkedHashMap<>();
+            classes.put(clazz, examples);
+        }
+
+        // Evict whole examples so their word and neighbour counts stay reversible.
+        if (examples.size() == MAX_MESSAGES_PER_CLASS) {
+            Iterator<List<Integer>> iterator = examples.values().iterator();
+            updateFrequencies(account, clazz, iterator.next(), -1);
+            iterator.remove();
+        }
+        updateFrequencies(account, clazz, words, 1);
+        examples.put(id, words);
+        dirty = true;
+    }
+
+    private static void forget(long account, String clazz, long id) {
+        Map<Long, List<Integer>> examples = getExamples(account, clazz);
+        List<Integer> words = (examples == null ? null : examples.remove(id));
+        if (words == null)
+            return;
+
+        updateFrequencies(account, clazz, words, -1);
+        if (examples.isEmpty())
+            classMessages.get(account).remove(clazz);
+        dirty = true;
+    }
+
+    private static void removeInvalidClasses(DB db, long account) {
+        Map<String, LinkedHashMap<Long, List<Integer>>> classes = classMessages.get(account);
+        if (classes == null)
+            return;
+
+        Iterator<String> iterator = classes.keySet().iterator();
         while (iterator.hasNext()) {
-            Map.Entry<Long, Long> entry = iterator.next();
-            long folderId = entry.getKey();
-            long owner = entry.getValue();
-            if (account != null && account != owner)
+            String clazz = iterator.next();
+            EntityFolder folder = db.folder().getFolderByName(account, clazz);
+            if (folder != null && folder.auto_classify_source)
                 continue;
 
             iterator.remove();
+            Iterator<Map<String, Frequency>> words = wordClassFrequency.get(account).values().iterator();
+            while (words.hasNext()) {
+                Map<String, Frequency> frequencies = words.next();
+                frequencies.remove(clazz);
+                if (frequencies.isEmpty())
+                    words.remove();
+            }
             dirty = true;
+        }
 
-            try {
-                EntityFolder folder = db.folder().getFolder(folderId);
-                if (isTrainingFolder(folder, owner))
-                    recoverFolder(db, context, owner, folderId, currentMessage);
-            } catch (RuntimeException ex) {
-                // Cache recovery is best effort. Live training can continue if it is unavailable.
-                Log.e(ex);
-            }
-
-            return;
+        if (classes.isEmpty()) {
+            classMessages.remove(account);
+            wordClassFrequency.remove(account);
         }
     }
 
-    private static void recoverFolder(DB db, Context context, long account, long folder, long currentMessage) {
-        FolderStats existing = model.folders.get(folder);
-        int remaining = RECOVERY_EXAMPLES;
-        if (existing != null && existing.account == account)
-            remaining -= existing.examples.size();
-        if (remaining <= 0)
-            return;
-
-        // Scan a single batch of downloaded messages, excluding the message being classified.
-        List<Long> messages = new ArrayList<>();
-        try (Cursor cursor = db.message().getMessagesByFolder(account, folder, currentMessage, RECOVERY_SCAN_LIMIT)) {
-            while (cursor.moveToNext())
-                messages.add(cursor.getLong(0));
-        }
-
-        int recovered = 0;
-        for (long id : messages) {
-            if (remaining <= 0)
-                break;
-
-            EntityMessage message = db.message().getMessage(id);
-            if (message == null || message.ui_hide || !Objects.equals(message.folder, folder) ||
-                    !Objects.equals(message.account, account) || message.hasKeyword(MessageHelper.FLAG_CLASSIFIED))
+    private static void updateFrequencies(long account, String clazz, List<Integer> words, int delta) {
+        Map<Integer, Map<String, Frequency>> accountFrequencies = wordClassFrequency.get(account);
+        Set<Integer> seen = new HashSet<>();
+        for (int i = 1; i < words.size() - 1; i++) {
+            Integer current = words.get(i);
+            if (current == null)
                 continue;
-            String identity = serverIdentity(message);
-            FolderStats current = model.folders.get(folder);
-            if (current != null && current.account == account && current.contains(id, identity)) {
-                if (current.link(id, identity))
-                    dirty = true;
-                continue;
-            }
 
-            Set<String> words;
-            try {
-                words = getWords(message, context);
-            } catch (IOException | RuntimeException ex) {
-                Log.e(ex);
-                continue;
-            }
-            if (learn(model, account, folder, id, identity, words)) {
-                dirty = true;
-                recovered++;
-                remaining--;
-            }
-        }
-        Log.i("Classifier recovered account=" + account + " folder=" + folder + " examples=" + recovered);
-    }
-
-    private static void scheduleRecovery(DB db, Model destination, Set<Long> accounts) {
-        try {
-            List<Long> ids = new ArrayList<>();
-            try (Cursor cursor = db.folder().getFolderIds()) {
-                while (cursor.moveToNext())
-                    ids.add(cursor.getLong(0));
-            }
-            for (long id : ids) {
-                if (destination.folders.containsKey(id))
+            boolean duplicate = !seen.add(current);
+            Map<String, Frequency> classFrequency = accountFrequencies.get(current);
+            if (classFrequency == null) {
+                if (delta < 0)
                     continue;
-
-                EntityFolder folder = db.folder().getFolder(id);
-                Long account = (folder == null ? null : folder.account);
-                if (account != null && folder.auto_classify_source && (accounts == null || accounts.contains(account)))
-                    destination.recovery.put(id, account);
-            }
-        } catch (RuntimeException ex) {
-            Log.e(ex);
-        }
-    }
-
-    static synchronized void cleanup(@NonNull Context context) {
-        try {
-            load(context);
-            if (newerVersion)
-                return;
-
-            DB db = DB.getInstance(context);
-            Iterator<Map.Entry<Long, FolderStats>> folders = model.folders.entrySet().iterator();
-            while (folders.hasNext()) {
-                Map.Entry<Long, FolderStats> entry = folders.next();
-                if (entry.getValue().size() == 0 ||
-                        !isTrainingFolder(db.folder().getFolder(entry.getKey()), entry.getValue().account)) {
-                    folders.remove();
-                    dirty = true;
-                }
+                classFrequency = new HashMap<>();
+                accountFrequencies.put(current, classFrequency);
             }
 
-            Iterator<Map.Entry<Long, Set<String>>> accounts = model.classified.entrySet().iterator();
-            while (accounts.hasNext()) {
-                Map.Entry<Long, Set<String>> entry = accounts.next();
-                Iterator<String> msgids = entry.getValue().iterator();
-                while (msgids.hasNext()) {
-                    List<EntityMessage> messages = db.message().getMessagesByMsgId(entry.getKey(), msgids.next());
-                    if (messages != null && messages.isEmpty()) {
-                        msgids.remove();
-                        dirty = true;
-                    }
-                }
-                if (entry.getValue().isEmpty())
-                    accounts.remove();
+            Frequency frequency = classFrequency.get(clazz);
+            if (frequency == null) {
+                if (delta < 0)
+                    continue;
+                frequency = new Frequency();
+                classFrequency.put(clazz, frequency);
             }
-
-            if (isEnabled(context))
-                recoverNextFolder(db, context, null, -1);
-
-            save(context);
-        } catch (Throwable ex) {
-            Log.e(ex);
-        }
-    }
-
-    static synchronized void clear(@NonNull Context context) {
-        model = new Model();
-        loaded = true;
-        dirty = true;
-        newerVersion = false;
-        Log.i("Classifier data cleared");
-    }
-
-    static boolean isEnabled(@NonNull Context context) {
-        return PreferenceManager.getDefaultSharedPreferences(context).getBoolean("classification", false);
-    }
-
-    static File getFile(@NonNull Context context, boolean backup) {
-        return new File(context.getFilesDir(), backup ? "classifier.backup" : "classifier.json");
-    }
-
-    private static boolean hasSnapshot(Context context) {
-        File base = getFile(context, false);
-        return base.exists() || getFile(context, true).exists() || new File(base.getPath() + ".bak").exists();
-    }
-
-    static long getSize(Context context) {
-        try {
-            return getFile(context, false).length();
-        } catch (Throwable ex) {
-            return -1L;
+            frequency.add(words.get(i - 1), words.get(i + 1), delta, duplicate);
+            if (frequency.count == 0) {
+                classFrequency.remove(clazz);
+                if (classFrequency.isEmpty())
+                    accountFrequencies.remove(current);
+            }
         }
     }
 
@@ -503,12 +504,12 @@ public class MessageClassifier {
         if (!dirty || newerVersion)
             return;
 
-        File base = getFile(context, false);
-        AtomicFile atomic = new AtomicFile(base);
+        File file = getFile(context, false);
+        AtomicFile atomic = new AtomicFile(file);
         FileOutputStream stream = atomic.startWrite();
         boolean finished = false;
         try {
-            // AtomicFile owns the stream and closes it in finishWrite or failWrite.
+            // AtomicFile closes the stream in finishWrite or failWrite.
             JsonWriter writer = new JsonWriter(new BufferedWriter(new OutputStreamWriter(stream, StandardCharsets.UTF_8)));
             writeModel(writer);
             writer.flush();
@@ -516,14 +517,14 @@ public class MessageClassifier {
             atomic.finishWrite(stream);
             finished = true;
 
-            if (!base.isFile() || new File(base.getPath() + ".new").exists() ||
-                    new File(base.getPath() + ".bak").exists())
+            if (!file.isFile() || new File(file.getPath() + ".new").exists() ||
+                    new File(file.getPath() + ".bak").exists())
                 throw new IOException("Classifier snapshot could not be committed");
 
             dirty = false;
-            File legacyBackup = getFile(context, true);
-            if (legacyBackup.exists())
-                Helper.secureDelete(legacyBackup);
+            File backup = getFile(context, true);
+            if (backup.exists())
+                Helper.secureDelete(backup);
         } finally {
             if (!finished)
                 atomic.failWrite(stream);
@@ -531,575 +532,223 @@ public class MessageClassifier {
     }
 
     private static void writeModel(JsonWriter writer) throws IOException {
+        // Persist the examples and rebuild the derived frequencies when loading.
+        Set<Integer> usedWords = new HashSet<>();
+        for (Map<Integer, Map<String, Frequency>> frequencies : wordClassFrequency.values())
+            usedWords.addAll(frequencies.keySet());
+
         writer.beginObject();
         writer.name("version").value(VERSION);
-        writer.name("folders").beginArray();
-        for (Map.Entry<Long, FolderStats> entry : model.folders.entrySet()) {
-            FolderStats stats = entry.getValue();
-            if (stats.size() == 0)
-                continue;
-
-            writer.beginObject();
-            writer.name("account").value(stats.account);
-            writer.name("folder").value(entry.getKey());
-            if (stats.legacy != null) {
-                writer.name("legacy").beginObject();
-                writer.name("documents").value(stats.legacy.documents);
-                writer.name("weight").value(stats.legacy.weight);
-                writer.name("words").beginObject();
-                for (Map.Entry<String, Integer> term : stats.legacy.words.entrySet())
-                    writer.name(term.getKey()).value(term.getValue());
-                writer.endObject();
-                writer.endObject();
+        writer.name("list").beginArray();
+        Map<Integer, Integer> indices = new HashMap<>();
+        for (Map.Entry<String, Integer> entry : wordIndex.entrySet())
+            if (usedWords.contains(entry.getValue())) {
+                indices.put(entry.getValue(), indices.size());
+                writer.value(entry.getKey());
             }
-
-            Map<String, Integer> index = new HashMap<>();
-            writer.name("dictionary").beginArray();
-            for (String word : stats.words.keySet()) {
-                index.put(word, index.size());
-                writer.value(word);
-            }
-            writer.endArray();
-
-            writer.name("examples").beginArray();
-            for (Map.Entry<Long, Example> example : stats.examples.entrySet()) {
-                writer.beginArray();
-                writer.value(example.getKey());
-                writer.beginArray();
-                for (WordCount word : example.getValue().words)
-                    writer.value(index.get(word.word));
-                writer.endArray();
-                if (example.getValue().identity != null)
-                    writer.value(example.getValue().identity);
-                writer.endArray();
-            }
-            writer.endArray();
-            writer.endObject();
-        }
         writer.endArray();
 
-        writer.name("classified").beginArray();
-        for (Map.Entry<Long, Set<String>> account : model.classified.entrySet()) {
-            writer.beginObject();
-            writer.name("account").value(account.getKey());
-            writer.name("messages").beginArray();
-            for (String msgid : account.getValue())
-                writer.value(msgid);
-            writer.endArray();
-            writer.endObject();
-        }
-        writer.endArray();
-
-        writer.name("recovery").beginArray();
-        for (Map.Entry<Long, Long> entry : model.recovery.entrySet()) {
-            writer.beginArray();
-            writer.value(entry.getKey());
-            writer.value(entry.getValue());
-            writer.endArray();
-        }
+        writer.name("training").beginArray();
+        for (Map.Entry<Long, Map<String, LinkedHashMap<Long, List<Integer>>>> account : classMessages.entrySet())
+            for (Map.Entry<String, LinkedHashMap<Long, List<Integer>>> clazz : account.getValue().entrySet())
+                for (Map.Entry<Long, List<Integer>> example : clazz.getValue().entrySet()) {
+                    writer.beginArray();
+                    writer.value(account.getKey()).value(clazz.getKey()).value(example.getKey());
+                    writer.beginArray();
+                    for (Integer word : example.getValue())
+                        if (word == null)
+                            writer.nullValue();
+                        else
+                            writer.value(indices.get(word));
+                    writer.endArray();
+                    writer.endArray();
+                }
         writer.endArray();
         writer.endObject();
     }
 
-    private static void load(Context context) throws IOException {
+    private static void load(@NonNull Context context) throws IOException {
         if (loaded)
             return;
 
-        File base = getFile(context, false);
-        File backup = getFile(context, true);
-        boolean hadFile = hasSnapshot(context);
-        Snapshot snapshot = null;
-        boolean restored = false;
+        File file = getFile(context, false);
+        FileInputStream stream;
         try {
-            try {
-                // Acquisition failures propagate. Only a file that was opened can fail parsing.
-                snapshot = readIfValid(new AtomicFile(base).openRead());
-            } catch (FileNotFoundException ex) {
-                if (base.exists() || new File(base.getPath() + ".bak").exists())
-                    throw ex;
-            }
-
-            if (snapshot == null && backup.exists()) {
-                snapshot = readIfValid(new FileInputStream(backup));
-                restored = snapshot != null;
-            }
-        } catch (NewerVersionException ex) {
-            Log.e(ex);
-            newerVersion = true;
+            stream = new AtomicFile(file).openRead();
+        } catch (FileNotFoundException ex) {
+            if (file.exists() || new File(file.getPath() + ".bak").exists())
+                throw ex;
             loaded = true;
+            dirty = getFile(context, true).exists();
             return;
         }
 
-        Model next = (snapshot == null ? new Model() : snapshot.data);
-        if (snapshot == null && hadFile)
-            scheduleRecovery(DB.getInstance(context), next, null);
-        else if (snapshot != null && snapshot.version < VERSION)
-            migrateLegacy(DB.getInstance(context), snapshot);
-
-        model = next;
-        dirty = restored || (snapshot == null ? hadFile : snapshot.version < VERSION);
-        loaded = true;
-    }
-
-    private static Snapshot readIfValid(InputStream stream) throws NewerVersionException {
         try (JsonReader reader = new JsonReader(new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8)))) {
-            return readSnapshot(reader);
-        } catch (NewerVersionException ex) {
-            throw ex;
+            reader.beginObject();
+            int version = (reader.hasNext() && "version".equals(reader.nextName()) ? reader.nextInt() : 0);
+            if (version == VERSION) {
+                readModel(reader);
+                dirty = false;
+            } else {
+                // Older snapshots contain totals rather than reversible examples.
+                newerVersion = (version > VERSION);
+                dirty = !newerVersion;
+                Log.i("Classifier snapshot version=" + version + " current=" + VERSION);
+            }
+            loaded = true;
         } catch (IOException | IllegalStateException | NumberFormatException ex) {
             Log.e(ex);
-            return null;
+            clear(context);
         }
     }
 
-    private static Snapshot readSnapshot(JsonReader reader) throws IOException {
-        Snapshot snapshot = new Snapshot();
-        boolean folders = false;
-        boolean legacy = false;
-        reader.beginObject();
-        while (reader.hasNext()) {
-            switch (reader.nextName()) {
-                case "version":
-                    snapshot.version = reader.nextInt();
-                    if (snapshot.version > VERSION)
-                        throw new NewerVersionException(snapshot.version);
-                    break;
-                case "folders":
-                    reader.beginArray();
-                    while (reader.hasNext())
-                        readFolder(reader, snapshot.data);
-                    reader.endArray();
-                    folders = true;
-                    break;
-                case "messages":
-                    readLegacyRows(reader, snapshot, false);
-                    legacy = true;
-                    break;
-                case "words":
-                    readLegacyRows(reader, snapshot, true);
-                    legacy = true;
-                    break;
-                case "list":
-                    reader.beginArray();
-                    while (reader.hasNext())
-                        snapshot.legacyDictionary.add(reader.nextString());
-                    reader.endArray();
-                    break;
-                case "classified":
-                    readClassified(reader, snapshot.data);
-                    break;
-                case "recovery":
-                    reader.beginArray();
-                    while (reader.hasNext()) {
-                        reader.beginArray();
-                        long folder = reader.nextLong();
-                        long account = reader.nextLong();
-                        reader.endArray();
-                        snapshot.data.recovery.put(folder, account);
-                    }
-                    reader.endArray();
-                    break;
-                default:
-                    reader.skipValue();
-            }
-        }
-        reader.endObject();
-        if (reader.peek() != JsonToken.END_DOCUMENT || snapshot.version < 0 ||
-                (snapshot.version == VERSION ? !folders : !legacy))
-            throw new IOException("Incomplete classifier snapshot");
-        return snapshot;
-    }
+    private static void readModel(JsonReader reader) throws IOException {
+        if (!"list".equals(reader.nextName()))
+            throw new IOException("Missing classifier dictionary");
 
-    private static void readFolder(JsonReader reader, Model destination) throws IOException {
-        Long account = null;
-        Long id = null;
-        LegacyStats legacy = null;
-        List<String> dictionary = new ArrayList<>();
-        // Restore examples before attaching the prior, so restarting never consumes its weight.
-        FolderStats stats = new FolderStats(-1);
-        reader.beginObject();
-        while (reader.hasNext()) {
-            switch (reader.nextName()) {
-                case "account":
-                    account = reader.nextLong();
-                    break;
-                case "folder":
-                    id = reader.nextLong();
-                    break;
-                case "legacy":
-                    legacy = readLegacyStats(reader);
-                    break;
-                case "dictionary":
-                    reader.beginArray();
-                    while (reader.hasNext())
-                        dictionary.add(reader.nextString());
-                    reader.endArray();
-                    break;
-                case "examples":
-                    reader.beginArray();
-                    while (reader.hasNext()) {
-                        reader.beginArray();
-                        long messageId = reader.nextLong();
-                        Set<String> words = new LinkedHashSet<>();
-                        reader.beginArray();
-                        while (reader.hasNext()) {
-                            int index = reader.nextInt();
-                            if (index < 0 || index >= dictionary.size() || words.size() == MAX_WORDS)
-                                throw new IOException("Invalid classifier word index");
-                            words.add(dictionary.get(index));
-                        }
-                        reader.endArray();
-                        String identity = (reader.hasNext() ? reader.nextString() : null);
-                        reader.endArray();
-                        if (!stats.add(messageId, identity, words))
-                            throw new IOException("Invalid or duplicate classifier example");
-                    }
-                    reader.endArray();
-                    break;
-                default:
-                    reader.skipValue();
-            }
-        }
-        reader.endObject();
+        reader.beginArray();
+        while (reader.hasNext())
+            if (wordIndex.put(reader.nextString(), wordIndex.size()) != null)
+                throw new IOException("Duplicate classifier dictionary word");
+        reader.endArray();
 
-        if (account == null || id == null || destination.folders.containsKey(id))
-            throw new IOException("Invalid classifier folder");
+        if (!"training".equals(reader.nextName()))
+            throw new IOException("Missing classifier examples");
 
-        stats.account = account;
-        stats.legacy = legacy;
-        if (stats.size() > 0)
-            destination.folders.put(id, stats);
-    }
-
-    private static LegacyStats readLegacyStats(JsonReader reader) throws IOException {
-        int documents = 0;
-        int weight = 0;
-        Map<String, Integer> words = new HashMap<>();
-        reader.beginObject();
-        while (reader.hasNext()) {
-            switch (reader.nextName()) {
-                case "documents":
-                    documents = reader.nextInt();
-                    break;
-                case "weight":
-                    weight = reader.nextInt();
-                    break;
-                case "words":
-                    reader.beginObject();
-                    while (reader.hasNext())
-                        words.put(reader.nextName(), reader.nextInt());
-                    reader.endObject();
-                    break;
-                default:
-                    reader.skipValue();
-            }
-        }
-        reader.endObject();
-
-        Iterator<Integer> iterator = words.values().iterator();
-        while (iterator.hasNext()) {
-            int count = iterator.next();
-            if (count < 1 || count > documents)
-                iterator.remove();
-        }
-
-        weight = Math.min(weight, Math.min(documents, MAX_LEGACY_WEIGHT));
-        return (weight > 0 && !words.isEmpty() ? new LegacyStats(documents, weight, words) : null);
-    }
-
-    private static void readLegacyRows(JsonReader reader, Snapshot snapshot, boolean terms) throws IOException {
         reader.beginArray();
         while (reader.hasNext()) {
-            Long account = null;
-            String folder = null;
-            String word = null;
+            reader.beginArray();
+            long account = reader.nextLong();
+            String clazz = reader.nextString();
+            long id = reader.nextLong();
+            List<Integer> words = new ArrayList<>();
             int count = 0;
-            int duplicates = 0;
-            reader.beginObject();
+            reader.beginArray();
             while (reader.hasNext()) {
-                switch (reader.nextName()) {
-                    case "account":
-                        account = reader.nextLong();
-                        break;
-                    case "class":
-                        folder = reader.nextString();
-                        break;
-                    case "word":
-                        word = reader.nextString();
-                        break;
-                    case "count":
-                        count = reader.nextInt();
-                        break;
-                    case "dup":
-                        duplicates = reader.nextInt();
-                        break;
-                    default:
-                        reader.skipValue();
-                }
-            }
-            reader.endObject();
-
-            if (account == null || folder == null)
-                continue;
-
-            Map<String, LegacyRows> folders = snapshot.legacy.get(account);
-            if (folders == null) {
-                folders = new HashMap<>();
-                snapshot.legacy.put(account, folders);
-            }
-            LegacyRows rows = folders.get(folder);
-            if (rows == null) {
-                rows = new LegacyRows();
-                folders.put(folder, rows);
-            }
-
-            if (!terms)
-                rows.documents = count;
-            else if (word != null && duplicates >= 0 && count > duplicates)
-                rows.words.put(word, count - duplicates);
-        }
-        reader.endArray();
-    }
-
-    private static void readClassified(JsonReader reader, Model model) throws IOException {
-        reader.beginArray();
-        while (reader.hasNext()) {
-            Long account = null;
-            Set<String> msgids = new LinkedHashSet<>();
-            reader.beginObject();
-            while (reader.hasNext()) {
-                switch (reader.nextName()) {
-                    case "account":
-                        account = reader.nextLong();
-                        break;
-                    case "messages":
-                        reader.beginArray();
-                        while (reader.hasNext())
-                            msgids.add(reader.nextString());
-                        reader.endArray();
-                        break;
-                    default:
-                        reader.skipValue();
-                }
-            }
-            reader.endObject();
-            if (account != null && !msgids.isEmpty())
-                model.classified.put(account, msgids);
-        }
-        reader.endArray();
-    }
-
-    private static void migrateLegacy(DB db, Snapshot snapshot) {
-        Set<Long> unresolvedAccounts = new LinkedHashSet<>();
-        for (Map.Entry<Long, Map<String, LegacyRows>> account : snapshot.legacy.entrySet())
-            for (Map.Entry<String, LegacyRows> folder : account.getValue().entrySet()) {
-                LegacyRows rows = folder.getValue();
-                EntityFolder target = db.folder().getFolderByName(account.getKey(), folder.getKey());
-                Long folderId = (target == null ? null : target.id);
-                if (folderId == null) {
-                    if (rows.documents > 0 || !rows.words.isEmpty())
-                        unresolvedAccounts.add(account.getKey());
-                    continue;
-                }
-                if (!isTrainingFolder(target, account.getKey()))
-                    continue;
-
-                Map<String, Integer> words = new HashMap<>();
-                for (Map.Entry<String, Integer> entry : rows.words.entrySet()) {
-                    if (entry.getValue() > rows.documents)
-                        continue;
-
-                    String term = entry.getKey();
-                    if (snapshot.version == 4) {
-                        int index;
-                        try {
-                            index = Integer.parseInt(term);
-                        } catch (NumberFormatException ex) {
-                            continue;
-                        }
-                        if (index < 0 || index >= snapshot.legacyDictionary.size())
-                            continue;
-                        term = snapshot.legacyDictionary.get(index);
-                    }
-
-                    String normalized = normalizeWord(term);
-                    if (normalized != null) {
-                        Integer old = words.get(normalized);
-                        // Overlap between old spelling variants is unknown.
-                        if (old == null || old < entry.getValue())
-                            words.put(normalized, entry.getValue());
-                    }
-                }
-
-                if (words.isEmpty()) {
-                    if (rows.documents != 0 || !rows.words.isEmpty())
-                        snapshot.data.recovery.put(folderId, account.getKey());
+                if (reader.peek() == JsonToken.NULL) {
+                    reader.nextNull();
+                    if (!words.isEmpty() && words.get(words.size() - 1) == null)
+                        throw new IOException("Duplicate classifier word boundary");
+                    words.add(null);
                 } else {
-                    FolderStats stats = new FolderStats(account.getKey());
-                    stats.legacy = new LegacyStats(rows.documents,
-                            Math.min(rows.documents, MAX_LEGACY_WEIGHT), words);
-                    snapshot.data.folders.put(folderId, stats);
+                    int word = reader.nextInt();
+                    if (word < 0 || word >= wordIndex.size() || ++count > MAX_WORDS)
+                        throw new IOException("Invalid classifier word index");
+                    words.add(word);
                 }
             }
-        if (!unresolvedAccounts.isEmpty())
-            scheduleRecovery(db, snapshot.data, unresolvedAccounts);
-    }
+            reader.endArray();
+            reader.endArray();
 
-    private static class Model {
-        final Map<Long, FolderStats> folders = new LinkedHashMap<>();
-        final Map<Long, Set<String>> classified = new HashMap<>();
-        final Map<Long, Long> recovery = new LinkedHashMap<>();
-    }
-
-    private static class Snapshot {
-        int version;
-        final Model data = new Model();
-        final Map<Long, Map<String, LegacyRows>> legacy = new HashMap<>();
-        final List<String> legacyDictionary = new ArrayList<>();
-    }
-
-    private static class NewerVersionException extends IOException {
-        private static final long serialVersionUID = 1L;
-
-        NewerVersionException(int version) {
-            super("Classifier snapshot version " + version + " is newer than " + VERSION);
+            Map<Long, List<Integer>> examples = getExamples(account, clazz);
+            if (count == 0 || words.get(0) != null || words.get(words.size() - 1) != null ||
+                    (examples != null && (examples.containsKey(id) || examples.size() >= MAX_MESSAGES_PER_CLASS)))
+                throw new IOException("Invalid classifier example");
+            remember(account, clazz, id, words);
         }
+        reader.endArray();
+        reader.endObject();
+        if (reader.peek() != JsonToken.END_DOCUMENT)
+            throw new IOException("Unexpected data after classifier snapshot");
     }
 
-    private static class LegacyRows {
-        int documents;
-        final Map<String, Integer> words = new HashMap<>();
-    }
-
-    private static class LegacyStats {
-        final int documents;
-        final Map<String, Integer> words;
-        int weight;
-
-        LegacyStats(int documents, int weight, Map<String, Integer> words) {
-            this.documents = documents;
-            this.weight = weight;
-            this.words = words;
-        }
-    }
-
-    private static class FolderStats {
-        long account;
-        final TreeMap<Long, Example> examples = new TreeMap<>();
-        final Map<String, Long> serverIds = new HashMap<>();
-        final Map<String, WordCount> words = new HashMap<>();
-        LegacyStats legacy;
-
-        FolderStats(long account) {
-            this.account = account;
-        }
-
-        int size() {
-            return examples.size() + (legacy == null ? 0 : legacy.weight);
-        }
-
-        double score(Set<String> query) {
-            double occurrences = 0;
-            for (String term : query) {
-                WordCount current = words.get(term);
-                if (current != null)
-                    occurrences += current.documents;
-                if (legacy != null) {
-                    Integer old = legacy.words.get(term);
-                    if (old != null)
-                        occurrences += legacy.weight * (old / (double) legacy.documents);
-                }
+    static synchronized void cleanup(@NonNull Context context) {
+        try {
+            load(context);
+            if (!classMessages.isEmpty()) {
+                DB db = DB.getInstance(context);
+                for (long account : new ArrayList<>(classMessages.keySet()))
+                    removeInvalidClasses(db, account);
             }
-            return occurrences / size() / query.size();
-        }
-
-        boolean contains(long messageId, String identity) {
-            return examples.containsKey(messageId) || (identity != null && serverIds.containsKey(identity));
-        }
-
-        boolean link(long messageId, String identity) {
-            if (identity == null)
-                return false;
-
-            Long previous = serverIds.get(identity);
-            Example example = examples.get(messageId);
-            if (example != null) {
-                if (Objects.equals(example.identity, identity) || (previous != null && previous != messageId))
-                    return false;
-                if (example.identity != null)
-                    serverIds.remove(example.identity);
-                example.identity = identity;
-            } else {
-                // A resync can give a server message a new local row ID.
-                if (previous == null || previous >= messageId)
-                    return false;
-                examples.put(messageId, examples.remove(previous));
-            }
-            serverIds.put(identity, messageId);
-            return true;
-        }
-
-        boolean add(long messageId, String identity, Set<String> terms) {
-            if (terms.isEmpty() || contains(messageId, identity))
-                return false;
-            if (examples.size() >= MAX_EXAMPLES_PER_FOLDER) {
-                long first = examples.firstKey();
-                if (messageId < first)
-                    return false;
-                remove(first);
-            }
-
-            List<WordCount> example = new ArrayList<>(terms.size());
-            for (String term : terms) {
-                WordCount count = words.get(term);
-                if (count == null) {
-                    count = new WordCount(term);
-                    words.put(term, count);
-                }
-                count.documents++;
-                example.add(count);
-            }
-            examples.put(messageId, new Example(identity, example));
-            if (identity != null)
-                serverIds.put(identity, messageId);
-
-            // The old statistics act as a prior. Each new example replaces one unit
-            // of that prior without treating old aggregate counts as known messages.
-            if (legacy != null && --legacy.weight == 0)
-                legacy = null;
-            return true;
-        }
-
-        boolean remove(long messageId) {
-            Example example = examples.remove(messageId);
-            if (example == null)
-                return false;
-
-            if (example.identity != null)
-                serverIds.remove(example.identity);
-            for (WordCount count : example.words)
-                if (--count.documents == 0)
-                    words.remove(count.word);
-            return true;
+            save(context);
+        } catch (Throwable ex) {
+            Log.e(ex);
         }
     }
 
-    private static class Example {
-        String identity;
-        final List<WordCount> words;
+    static synchronized void clear(@NonNull Context context) {
+        classMessages.clear();
+        wordClassFrequency.clear();
+        wordIndex.clear();
+        loaded = true;
+        newerVersion = false;
+        dirty = true;
+        Log.i("Classifier data cleared");
+    }
 
-        Example(String identity, List<WordCount> words) {
-            this.identity = identity;
-            this.words = words;
+    static boolean isEnabled(@NonNull Context context) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        return prefs.getBoolean("classification", false);
+    }
+
+    static File getFile(@NonNull Context context, boolean backup) {
+        return new File(context.getFilesDir(),
+                backup ? "classifier.backup" : "classifier.json");
+    }
+
+    static long getSize(Context context) {
+        try {
+            return getFile(context, false).length();
+        } catch (Throwable ignored) {
+            return -1L;
         }
     }
 
-    private static class WordCount {
-        final String word;
-        int documents;
+    private static class State {
+        private final List<Integer> words = new ArrayList<>();
+        private final Map<String, Stat> classStats = new HashMap<>();
+        private int wordCount;
+    }
 
-        WordCount(String word) {
-            this.word = word;
+    private static class Frequency {
+        private int count = 0;
+        private int duplicates = 0;
+        private Map<Integer, Integer> before = new HashMap<>();
+        private Map<Integer, Integer> after = new HashMap<>();
+
+        private void add(Integer b, Integer a, int c, boolean duplicate) {
+            if (count + c < 0)
+                return;
+
+            count += c;
+
+            if (duplicate)
+                duplicates += c;
+
+            updateNeighbour(before, b, c);
+            updateNeighbour(after, a, c);
+        }
+
+        private static void updateNeighbour(Map<Integer, Integer> neighbours, Integer word, int delta) {
+            if (word == null)
+                return;
+            Integer old = neighbours.get(word);
+            int count = (old == null ? 0 : old) + delta;
+            if (count == 0)
+                neighbours.remove(word);
+            else
+                neighbours.put(word, count);
+        }
+    }
+
+    private static class Stat {
+        private int matchedWords = 0;
+        private double totalFrequency = 0;
+    }
+
+    private static class Chance {
+        private String clazz;
+        private Double chance;
+
+        private Chance(String clazz, Double chance) {
+            this.clazz = clazz;
+            this.chance = chance;
+        }
+
+        @NonNull
+        @Override
+        public String toString() {
+            return clazz + "=" + Math.round(chance * 100.0 * 100.0) / 100.0 + "%";
         }
     }
 }

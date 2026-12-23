@@ -19,8 +19,6 @@ package eu.faircode.email;
     Copyright 2018-2026 by Marcel Bokhorst (M66B)
 */
 
-import android.database.Cursor;
-
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
@@ -169,9 +167,6 @@ public interface DaoFolder {
             " WHERE folder.account = :account" +
             " AND type <> '" + EntityFolder.USER + "'")
     List<EntityFolder> getSystemFolders(long account);
-
-    @Query("SELECT id FROM folder WHERE account IS NOT NULL ORDER BY id")
-    Cursor getFolderIds();
 
     @Query("SELECT * FROM folder" +
             " WHERE folder.account = :account" +
