@@ -1447,6 +1447,7 @@ An Outlook / Live / Hotmail account can be set up via the quick setup wizard and
 To use third-party email apps for consumer Outlook accounts, IMAP must be enabled.
 For this, please go to the Outlook website with a browser, switch to desktop mode (mostly via the three-dot overflow menu of the browser),
 tap on the settings wheel at the top right, select '*Mail*', select '*Forwarding and IMAP*', and in the section '*POP and IMAP*' enable '*Let devices and apps use IMAP*'.
+If you use a VPN, please ensure you disable it first.
 If it is a brand-new account, please read the following paragraph.
 
 **Important**: It is often not possible to enable IMAP during the first few weeks after creating a new Outlook account.
