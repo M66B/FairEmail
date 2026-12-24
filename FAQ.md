@@ -6143,7 +6143,7 @@ Note that you are required to switch to a [paid plan](https://openai.com/api/pri
 An alternative to OpenAI is using [Groq](https://groq.com/).
 
 * Endpoint: **https://api.groq.com/openai/v1/**
-* Suggested [model](https://console.groq.com/docs/models): **gemma2-9b-it** or **llama-3.3-70b-versatile**
+* Select a [model](https://console.groq.com/docs/models)
 
 It's faster and free to use for now.
 
