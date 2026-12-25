@@ -132,7 +132,10 @@ public class AdapterContact extends RecyclerView.Adapter<AdapterContact.ViewHold
         }
 
         private void bindTo(TupleContactEx contact) {
-            view.setAlpha(contact.state == EntityContact.STATE_IGNORE ? Helper.LOW_LIGHT : 1.0f);
+            view.setAlpha(contact.state == EntityContact.STATE_IGNORE &&
+                    contact.type != EntityContact.TYPE_JUNK &&
+                    contact.type != EntityContact.TYPE_NO_JUNK
+                    ? Helper.LOW_LIGHT : 1.0f);
 
             if (contact.type == EntityContact.TYPE_FROM) {
                 ivType.setImageResource(R.drawable.twotone_call_received_24);
