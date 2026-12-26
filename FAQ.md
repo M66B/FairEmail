@@ -6640,7 +6640,7 @@ Changes in the past resulted too often in lots of complaints of other people.
 Requested features should:
 
 * be within the scope of the app
-* be useful to more than a few people
+* be useful to more than a few people (at least 100 people)
 * fit logically and consistently within the app
 * fit within the philosophy of the app (privacy-oriented, security-minded)
 * comply with common standards (IMAP, SMTP, etc.)
@@ -6654,9 +6654,6 @@ Fonts, sizes, colors, etc should be material design whenever possible.
 
 There are requests daily to change the appearance in this or that way, but the problem is that these requests are more often than not conflicting.
 To prevent making other people unhappy, changes in the appearance always need to clearly and objectively contribute to the usability of the app to be considered.
-
-A feature will be considered useful to most people if more than 0.5% of the users request a feature, which in practice means about 2500 people.
-Assuming that only 10% of the app's users will ask for a new feature, about 250 requests are needed to add a new feature.
 
 Features not fulfilling these requirements will likely be rejected.
 This is also to keep maintenance and support in the long term feasible.
@@ -6680,4 +6677,4 @@ Note that there are already more features and options in FairEmail than in any o
 
 <br />
 
-Copyright &copy; 2018-2024 Marcel Bokhorst.
+Copyright &copy; 2018-2026 Marcel Bokhorst.
