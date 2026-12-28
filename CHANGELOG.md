@@ -14,10 +14,9 @@ Therefore, [the rules for new features](https://github.com/M66B/FairEmail/blob/m
 
 You can track the development of the average Play Store rating [here](https://email.faircode.eu/status/rating.html).
 Unfortunately, the average rating keeps dropping, which is not exactly motivating.
-It seems that more people dislike the app than like it.
-Since there are plenty of other, more enjoyable things for me to do, I am limiting the time I invest in this project.
+It seems that more people dislike the app than like it :-(
 
-No worries, the app will [continue to be maintained](https://github.com/M66B/FairEmail/commits/) and supported as usual.
+That said, the app will [continue to be maintained](https://github.com/M66B/FairEmail/commits/) and supported as usual.
 
 <br>
 
