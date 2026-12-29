@@ -865,10 +865,18 @@ public class IMAPProtocol extends Protocol {
      */
     public synchronized void authoauth2(String u, String p)
 				throws ProtocolException {
+	authoauth2(u, p, hasCapability("SASL-IR"));
+    }
+
+    private void authoauth2(String u, String p, boolean useInitialResponse)
+				throws ProtocolException {
 	List<Response> v = new ArrayList<>();
 	String tag = null;
 	Response r = null;
 	boolean done = false;
+	byte[] authResponse = null;
+	boolean responseSent = false;
+	boolean continuationReceived = false;
 
 	try {
 
@@ -878,14 +886,15 @@ public class IMAPProtocol extends Protocol {
 	}
 
 	try {
+	    String resp = "user=" + u + "\001auth=Bearer " + p + "\001\001";
+	    authResponse = BASE64EncoderStream.encode(
+			    resp.getBytes(StandardCharsets.UTF_8));
 	    Argument args = new Argument();
 	    args.writeAtom("XOAUTH2");
-	    if (hasCapability("SASL-IR")) {
-		String resp = "user=" + u + "\001auth=Bearer " + p + "\001\001";
-		byte[] ba = BASE64EncoderStream.encode(
-				    resp.getBytes(StandardCharsets.UTF_8));
-		String irs = ASCIIUtility.toString(ba, 0, ba.length);
-		args.writeAtom(irs);
+	    if (useInitialResponse) {
+		args.writeAtom(ASCIIUtility.toString(authResponse, 0,
+				authResponse.length));
+		responseSent = true;
 	    }
 	    tag = writeCommand("AUTHENTICATE", args);
 	} catch (Exception ex) {
@@ -900,12 +909,13 @@ public class IMAPProtocol extends Protocol {
 	    try {
 		r = readResponse();
 		if (r.isContinuation()) {
-		    // Server challenge ..
-		    String resp = "user=" + u + "\001auth=Bearer " +
-				    p + "\001\001";
-		    byte[] b = BASE64EncoderStream.encode(
-				    resp.getBytes(StandardCharsets.UTF_8));
-		    os.write(b);	// write out response
+		    continuationReceived = true;
+		    // Send credentials once; an XOAUTH2 error challenge is
+		    // acknowledged with an empty response, not the token again.
+		    if (!responseSent) {
+			os.write(authResponse);
+			responseSent = true;
+		    }
 		    os.write(CRLF); 	// CRLF termination
 		    os.flush(); 	// flush the stream
 		} else if (r.isTagged() && r.getTag().equals(tag))
@@ -943,6 +953,18 @@ public class IMAPProtocol extends Protocol {
 	// Handle the final OK, NO, BAD or BYE response
 	if (noauthdebug && isTracing())
 	    logger.fine("AUTHENTICATE XOAUTH2 command result: " + r);
+	// A tagged BAD ends the first command. Retry exactly once, and only
+	// if the server explicitly rejected the inline argument length.
+	// Do not retry credential failures or failures after a continuation.
+	if (useInitialResponse && !continuationReceived && tag != null &&
+		r.isTagged() && tag.equals(r.getTag()) && r.isBAD() &&
+		r.getRest().trim().matches(
+		    "(?i)\\[PARSE\\]\\s+Argument exceeds maximum length of " +
+		    "[0-9]+ bytes\\.?")) {
+	    logger.fine("XOAUTH2 initial response rejected: retrying without SASL-IR");
+	    authoauth2(u, p, false);
+	    return;
+	}
 	handleLoginResult(r);
 	// If the response includes a CAPABILITY response code, process it
 	setCapabilities(r);
