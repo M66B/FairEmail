@@ -530,6 +530,8 @@
     <string name="title_advanced_open_safe">Відкривати лише захищені з’єднання</string>
     <string name="title_advanced_http_redirect">Дозволяти перенаправлення підключення</string>
     <string name="title_advanced_bouncy_castle">Використовувати захищеного постачальника сокету (JSSE) від Bouncy Castle</string>
+    <string name="title_advanced_bouncy_castle_remark">Увімкнення цієї функції може спричинити проблеми з підключенням</string>
+    <string name="title_advanced_pq_only">Тільки постквантове шифрування</string>
     <string name="title_advanced_local_network">Доступ до локальної мережі</string>
     <string name="title_advanced_manage_connectivity">Керувати підключенням</string>
     <string name="title_advanced_caption_general">Загальні налаштування</string>
@@ -882,6 +884,7 @@
     <string name="title_advanced_cleanup_attachments">Видаляти вкладення для старих повідомлень</string>
     <string name="title_advanced_cleanup">Очистити</string>
     <string name="title_advanced_google_backup">Використовувати резервне копіювання даних Android</string>
+    <string name="title_advanced_google_backup_remark">Резервне копіювання виконується лише в тому випадку, якщо пристрій захищений екраном блокування</string>
     <string name="title_advanced_app">Налаштування додатка</string>
     <string name="title_advanced_more">Інші параметри</string>
     <string name="title_advanced_main_log">Основне журналювання</string>
@@ -1011,6 +1014,8 @@
     <string name="title_advanced_edit_name">Змінити ім\'я</string>
     <string name="title_advanced_create_alias">Створити псевдонім</string>
     <string name="title_advanced_create_alias_remark">Зазвичай адресу-псевдонім необхідно спершу підтвердити на вебсторінці поштового провайдера</string>
+    <string name="title_advanced_import_aliases">Імпортувати псевдоніми</string>
+    <string name="title_advanced_import_aliases_new">Нові псевдоніми: %1$s</string>
     <string name="title_create_folder">Створити теку</string>
     <string name="title_create_folder_name">Ім\'я теки</string>
     <string name="title_create_folder_parent">Батьківська тека</string>

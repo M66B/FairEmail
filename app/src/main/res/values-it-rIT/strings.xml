@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_search">Ricerca di FairEmail</string>
-    <string name="app_send_self">Invia a te stesso</string>
+    <string name="app_send_self">Invia a me</string>
     <string name="app_changelog">Changelog</string>
-    <string name="app_welcome">FairEmail è un\'app open source per gestire la posta elettronica, concentrata sulla privacy e la sicurezza. Per questo motivo alcune caratteristiche potrebbero funzionare in un modo diverso da ciò a cui sei abituato.</string>
+    <string name="app_welcome">FairEmail è un\'app open source per gestire la posta elettronica, concentrata sulla privacy e la sicurezza. Per questo motivo alcune caratteristiche potrebbero funzionare in modo diverso da ciò che conosci.</string>
     <string name="app_limitations">Ad esempio, per impostazione predefinita i messaggi vengono riformattati per rimuovere gli elementi non sicuri e migliorarne la leggibilità, e per sicurezza l\'apertura dei link va confermata. Se vuoi, puoi disabilitare entrambe le funzioni.</string>
     <string name="app_unsupported">I bug nella versione Android di questo specifico dispositivo causano crash</string>
-    <string name="app_data_loss">Tutti i dati potrebbero esser persi</string>
+    <string name="app_data_loss">Tutti i dati potrebbero andare persi</string>
     <string name="app_continue">Continua comunque</string>
     <string name="app_exit">Torna di nuovo indietro per uscire</string>
     <string name="app_cake">Spazio di archiviazione rimasto insufficiente</string>
@@ -116,7 +116,7 @@
         <item quantity="other">%1$s giorni</item>
     </plurals>
     <string name="title_junk_filter">Usa il filtro spam locale</string>
-    <string name="title_junk_filter_hint">Questo può aumentare l\'uso della batteria e contrassegnare erroneamente i messaggi come spam</string>
+    <string name="title_junk_filter_hint">Può aumentare il consumo della batteria e contrassegnare per errore alcuni messaggi come spam</string>
     <string name="title_junk_blocklist">Usa le blacklist per lo spam</string>
     <string name="title_junk_clear">Cancella</string>
     <string name="title_junk_clear_hint">Quest\'azione eliminerà tutte le regole di blocco dei mittenti</string>
@@ -145,7 +145,7 @@
     <string name="menu_about">Info</string>
     <string name="menu_pro">Funzionalità Pro</string>
     <string name="menu_rate">Valuta quest\'app</string>
-    <string name="title_welcome">Benvenuto</string>
+    <string name="title_welcome">Ti diamo il benvenuto</string>
     <string name="title_eula">Accordo di licenza dell\'utente finale</string>
     <string name="title_license">Licenza open source</string>
     <string name="title_contributors">Contributori</string>
@@ -195,16 +195,16 @@
     <string name="title_setup_pop3">Account POP3</string>
     <string name="title_setup_oauth_permission">Il provider dell\'email ha approvato OAuth solo per la versione del Play Store e di GitHub</string>
     <string name="title_setup_gmail_support">L\'autorizzazione degli account Google funzionerà solo nella versione dell\'app dal Play Store e da GitHub, perché Android controlla la firma digitale dell\'app</string>
-    <string name="title_setup_gmail_rationale">Dare i permessi per selezionare un account e leggere il vostro nome</string>
+    <string name="title_setup_gmail_rationale">Concedi le autorizzazioni per selezionare un account e leggere il tuo nome</string>
     <string name="title_setup_gmail_permissions">Google chiederà l\'autorizzazione per leggere (per mostrare i messaggi), scrivere (per salvare bozze), inviare ed eliminare definitivamente tutte le email. FairEmail non eliminerà mai i messaggi senza un consenso esplicito. Solo l\'utente, e nessun altro, ha accesso ai suoi messaggi.</string>
     <string name="title_setup_gmail_login">Se in Chrome hai effettuato l\'accesso con un account, puoi aggiungere un nuovo account solo tramite Android. Per evitarlo, esci dall\'account di Chrome dalle impostazioni di sincronizzazione di Chrome.</string>
-    <string name="title_setup_gmail_max">In caso di messaggio d\'errore «Sei connesso al numero massimo di account», devi disconnettere il browser da tutti gli account Google.</string>
+    <string name="title_setup_gmail_max">Se Google segnala che hai raggiunto il numero massimo di account con accesso eseguito, nel browser devi uscire da tutti gli account Google.</string>
     <string name="title_setup_outlook_hint">Nel caso di un indirizzo alias, probabilmente dovresti usare la procedura guidata Office 365.</string>
     <string name="title_setup_outlook_passkey_hint">Microsoft potrebbe chiederti di impostare una passkey. Poiché è meno semplice da fare su un dispositivo mobile, considera di saltare o annullare questo passaggio opzionale.</string>
     <string name="title_setup_outlook_modern">A causa dei cambiamenti nelle politiche di sicurezza di Microsoft, dal 16 settembre 2024 funzionerà solo la procedura guidata Outlook/Hotmail/Live.</string>
     <string name="title_setup_gmail_on_device">Perché devo selezionare un account presente sul dispositivo?</string>
     <string name="title_setup_gmail_password">Desidero autorizzare un account con una password, invece di un account su dispositivo</string>
-    <string name="title_setup_office_auth">L\'errore «AUTHENTICATE failed» può esser causato dalla disabilitazione di IMAP/SMTP da parte dell\'amministratore di sistema</string>
+    <string name="title_setup_office_auth">L\'errore «AUTHENTICATE failed» può dipendere da IMAP/SMTP disabilitati dall\'amministratore di sistema</string>
     <string name="title_setup_office_auth_5_7_3">Prova la procedura guidata «Altro provider».</string>
     <string name="title_setup_office_auth_5_7_139">Prova la procedura guidata «Outlook/Hotmail/Live».</string>
     <string name="title_setup_office_not_connected">
@@ -227,7 +227,7 @@
     <string name="title_setup_no_auth_outlook">Per questo account devi usare la procedura guidata di configurazione rapida di Outlook / Office 365 (richiesto da Microsoft)</string>
     <string name="title_setup_app_password_hint">Questo provider richiede una password dell\'app invece di quella dell\'account. Consulta le istruzioni del tuo provider</string>
     <string name="title_setup_no_inbox">Posta in arrivo non trovata</string>
-    <string name="title_setup_advanced_protection">Quando iscritto al programma di protezione avanzata è impossibile usare un\'app email di terze parti. Questa è una restrizione imposta da Google.</string>
+    <string name="title_setup_advanced_protection">Se il tuo account è iscritto al Programma di protezione avanzata, non puoi usare un\'app email di terze parti. È una restrizione imposta da Google.</string>
     <string name="title_setup_quick_success">Un account è stato aggiunto correttamente</string>
     <string name="title_setup_quick_no_sent">Non è stata selezionata nessuna cartella dei messaggi inviati. I messaggi inviati potrebbero non essere memorizzati.</string>
     <string name="title_setup_quick_configure">Per modificare il nome, il colore, le azioni di scorrimento, ecc.</string>
@@ -252,7 +252,7 @@
     <string name="title_setup_doze_explanation">Le ottimizzazioni della batteria dovrebbero essere disabilitate per l\'app, in modo da assicurare invio e ricezione affidabili dei messaggi in background</string>
     <string name="title_setup_doze_hint">Sebbene possa sembrare contraddittorio, disattivare le ottimizzazioni della batteria per quest\'app comporterà un minore uso della batteria</string>
     <string name="title_setup_doze_aggressively">Questo dispositivo potrebbe interrompere il servizio di sincronizzazione</string>
-    <string name="title_setup_doze_why">Perché le ottimizzazioni della batteria dovrebbero esser disabilitate?</string>
+    <string name="title_setup_doze_why">Perché bisogna disattivare l\'ottimizzazione della batteria?</string>
     <string name="title_setup_doze_instructions">Nella prossima finestra di Android cambiare «Non ottimizzata» in «Tutte le app», selezionare quest\'app e quindi «Non ottimizzare»</string>
     <string name="title_setup_doze_battery">Alto consumo della batteria?</string>
     <string name="title_setup_doze_stopped">Sincronizzazione interrotta?</string>
@@ -333,7 +333,7 @@
     <string name="title_setup_theme_html_light">Sfondo chiaro per la visualizzazione del messaggio originale</string>
     <string name="title_setup_theme_composer_light">Sfondo chiaro per l\'editor dei messaggi</string>
     <string name="title_setup_theme_you_hint">I colori Material You sono configurabili nelle impostazioni Android Sfondo e stile</string>
-    <string name="title_setup_theme_system_hint">Questo cambierà automaticamente il tema chiaro/scuro in modalità diurna/notturna, se supportato da Android</string>
+    <string name="title_setup_theme_system_hint">Passa automaticamente dal tema chiaro a quello scuro in base alla modalità giorno/notte, se Android lo supporta</string>
     <string name="title_setup_theme_more_colors">Voglio altri colori</string>
     <string name="title_setup_advanced">Avanzate</string>
     <string name="title_setup_options">Opzioni</string>
@@ -364,7 +364,7 @@
     <string name="title_advanced_hint_options">
         Della maggior parte delle opzioni non avrai bisogno e, poiché alcune sono piuttosto specifiche,
         è comprensibile che il funzionamento di alcune non ti sia subito chiaro.
-        Per favore, non lasciare una recensione negativa solo per il numero di opzioni o perché non le hai capite tutte subito.
+        Non lasciare una recensione negativa solo per il numero di opzioni o perché non le hai capite tutte subito.
         Ogni opzione è utile a più di qualche persona, ma forse non a te (o non ancora).
     </string>
     <string name="title_advanced_hint_setup">Puoi configurare un account toccando il pulsante della procedura guidata nella schermata di configurazione principale.</string>
@@ -414,7 +414,7 @@
     <string name="title_advanced_use_blocklist_pop3">Salta i messaggi dai domini in blacklist (solo POP3)</string>
     <string name="title_advanced_tune_keep_alive">Regola automaticamente l\'intervallo di keep-alive</string>
     <string name="title_advanced_blocklist_warning">Le blacklist non sono perfette e potrebbero bloccare altro oltre allo spam!</string>
-    <string name="title_advanced_keyboard">Mostra la tastiera in modo predefinito</string>
+    <string name="title_advanced_keyboard">Mostra sempre la tastiera</string>
     <string name="title_advanced_keyboard_margin">Aggiungi un margine sopra la tastiera</string>
     <string name="title_advanced_keyboard_no_fullscreen">Impedisci la tastiera a schermo intero</string>
     <string name="title_advanced_suggest_names">Usa nomi e indirizzi email</string>
@@ -425,7 +425,7 @@
     <string name="title_advanced_suggest_account">Limita i suggerimenti all\'account corrente</string>
     <string name="title_advanced_auto_delete_local">Elimina automaticamente i contatti locali più vecchi di e meno utilizzati di:</string>
     <string name="title_advanced_alt_re_fwd">Prefisso alternativo di risposta e inoltro</string>
-    <string name="title_advanced_send_chips">Mostra gli indirizzi come etichette</string>
+    <string name="title_advanced_send_chips">Indirizzi come etichette</string>
     <string name="title_advanced_send_nav_color">Utilizza il colore dell\'identità per la barra delle azioni inferiore</string>
     <string name="title_advanced_send_reminders">Mostra i promemoria</string>
     <string name="title_advanced_send_delayed">Ritarda l\'invio dei messaggi</string>
@@ -521,7 +521,7 @@
     <string name="title_advanced_landscape">Schermo orizzontale</string>
     <string name="title_advanced_two_row">Usa due righe</string>
     <string name="title_advanced_two_col">Usa due colonne</string>
-    <string name="title_advanced_min_screen_size">Dimensione minima dello schermo per la sua divisione</string>
+    <string name="title_advanced_min_screen_size">Dimensione minima dello schermo per dividerlo</string>
     <string name="title_advanced_close_pane">Comprimi la riga o la colonna chiudendo una conversazione</string>
     <string name="title_advanced_column_width">Larghezza colonna/altezza riga del messaggio: %1$s %%</string>
     <string name="title_advanced_hide_toolbar">Nascondi la barra degli strumenti superiore quando scorri i messaggi</string>
@@ -539,7 +539,7 @@
     <string name="title_advanced_show_unexposed">Mostra una stella per gli account e le cartelle con nuovi messaggi da leggere</string>
     <string name="title_advanced_startup">Mostra sulla schermata iniziale</string>
     <string name="title_advanced_cards">Usa lo stile a tessera invece dello stile tabulare</string>
-    <string name="title_advanced_category">La categoria dell\'account è configurabile nelle opzioni avanzate dell\'account tramite la schermata delle impostazioni principali</string>
+    <string name="title_advanced_category">Puoi impostare la categoria di ogni account nelle impostazioni, in «Configurazione manuale e opzioni dell\'account» › «Account»</string>
     <string name="title_advanced_cards_beige">Usa lo sfondo beige quando è attivo lo stile a tessera (solo per temi chiari)</string>
     <string name="title_advanced_tabular_background">Usa il colore della tessera come colore di sfondo quando è attivo lo stile tabulare</string>
     <string name="title_advanced_cards_shadow">Evidenzia i messaggi da leggere quando è attivo lo stile a tessera</string>
@@ -595,7 +595,7 @@
     <string name="title_advanced_keywords">Mostra le parole chiave nell\'intestazione del messaggio</string>
     <string name="title_advanced_labels">Mostra le etichette Gmail nell\'intestazione del messaggio</string>
     <string name="title_advanced_flags">Mostra le stelle</string>
-    <string name="title_advanced_flags_background">Mostra lo sfondo colorato invece delle stelle colorate</string>
+    <string name="title_advanced_flags_background">Colora anche lo sfondo dei messaggi con stella</string>
     <string name="title_advanced_preview">Mostra l\'anteprima del messaggio</string>
     <string name="title_advanced_preview_italic">Mostra l\'anteprima del messaggio in corsivo</string>
     <string name="title_advanced_preview_lines">Numero di righe d\'anteprima</string>
@@ -742,11 +742,11 @@
     <string name="title_advanced_confirm_links">Conferma l\'apertura dei link</string>
     <string name="title_advanced_confirm_files">Conferma la visualizzazione dei file</string>
     <string name="title_advanced_sanitize_links">Rimuovi sempre i parametri di monitoraggio</string>
-    <string name="title_advanced_sanitize_links_hint">Solo confermando i link</string>
+    <string name="title_advanced_sanitize_links_hint">Solo se è attiva «Conferma l\'apertura dei link»</string>
     <string name="title_advanced_adguard">Usa l\'elenco di filtri di AdGuard</string>
     <string name="title_advanced_adguard_weekly">Scarica automaticamente ogni settimana</string>
     <string name="title_advanced_check_links_dbl">Controlla le liste di blocco di dominio per i link sospetti</string>
-    <string name="title_advanced_confirm_images">Non mostrare mai nessuna immagine</string>
+    <string name="title_advanced_confirm_images">Non mostrare mai le immagini</string>
     <string name="title_advanced_ask_images">Conferma la visualizzazione delle immagini</string>
     <string name="title_advanced_confirm_html">Mostra sempre i messaggi riformattati</string>
     <string name="title_advanced_ask_html">Conferma la visualizzazione dei messaggi originali</string>
@@ -799,11 +799,11 @@
     <string name="title_advanced_manage_keys">Gestione delle chiavi private</string>
     <string name="title_advanced_ca">Certificati CA installati</string>
     <string name="title_advanced_manage_keys_hint">
-        Verranno aperte le impostazioni di sicurezza di Android.
-        Le chiavi e i certificati si possono generalmente trovare in Avanzate - Crittografia e credenziali.
+        Apre le impostazioni di sicurezza di Android.
+        Di solito trovi chiavi e certificati tra le impostazioni avanzate, in «Crittografia e credenziali».
     </string>
     <string name="title_advanced_power_menu">Aggiungi azioni al menù di spegnimento Android</string>
-    <string name="title_advanced_send_self">Aggiungi «Invia a te stesso» al menu di condivisione di Android</string>
+    <string name="title_advanced_send_self">Aggiungi «Invia a me» al menu di condivisione di Android</string>
     <string name="title_advanced_external_search">Aggiungi «Ricerca di FairEmail» al menu di selezione del testo di Android</string>
     <string name="title_advanced_sort_answers">Ordina i modelli di risposta per frequenza d\'uso</string>
     <string name="title_advanced_shortcuts">Mostra i contatti usati frequentemente nel menu di condivisione di Android</string>
@@ -869,18 +869,18 @@
     <string name="title_advanced_log_info">Registrazione di debug</string>
     <string name="title_advanced_debug">Modalità di debug</string>
     <string name="title_advanced_manual_hint">Se la ricezione dei messaggi è disabilitata, è ancora possibile ricevere manualmente i messaggi scorrendo in giù nell\'elenco dei messaggi</string>
-    <string name="title_advanced_poll_battery">Questo può causare un elevato uso della batteria!</string>
+    <string name="title_advanced_poll_battery">Può consumare molta batteria!</string>
     <string name="title_advanced_poll_hint">Il controllo periodico di nuovi messaggi richiede ogni volta un confronto tra i messaggi locali e remoti: è un\'operazione impegnativa che potrebbe comportare un consumo aggiuntivo della batteria, specialmente se ci sono molti messaggi. L\'opzione «Ricevi sempre» evita questo problema seguendo le modifiche in modo continuo.</string>
-    <string name="title_advanced_optimize_hint">Questa opzione potrebbe cambiare la frequenza di sincronizzazione in modo da risparmiare sull\'uso della batteria a seconda delle funzionalità e del comportamento dei server di posta elettronica</string>
+    <string name="title_advanced_optimize_hint">Può modificare la frequenza di sincronizzazione per risparmiare batteria, in base alle capacità e al comportamento dei server email</string>
     <string name="title_advanced_schedule_hint">Tocca un orario per impostarlo</string>
-    <string name="title_advanced_schedule_ignore">Le pianificazioni possono esser disabilitate nelle impostazioni avanzate dell\'account</string>
-    <string name="title_advanced_quick_sync_hint">Questo riduce l\'uso dei dati, ma i nuovi messaggi potrebbero esser perduti se il server email non segue gli standard</string>
+    <string name="title_advanced_schedule_ignore">Puoi disattivare le pianificazioni nelle impostazioni avanzate dell\'account</string>
+    <string name="title_advanced_quick_sync_hint">Riduce l\'uso dei dati, ma se il server email non rispetta gli standard alcuni messaggi nuovi potrebbero non essere rilevati</string>
     <string name="title_advanced_no_date_hint">Alcuni provider memorizzano i messaggi con una data sconosciuta, non valida o futura come messaggi senza data</string>
     <string name="title_advanced_unseen_hint">Alcuni provider non lo supportano propriamente, il che potrebbe causare la sincronizzazione di tutti o nessun messaggio</string>
     <string name="title_advanced_data_usage">Può comportare un uso elevato dei dati!</string>
     <string name="title_advanced_deleted_unseen">Quando disabilitato, i messaggi da leggere sono mantenuti per sempre sul dispositivo</string>
-    <string name="title_advanced_sync_kept_hint">Questo trasferirà dati aggiuntivi e consumerà energia extra della batteria, specialmente se sono memorizzati molti messaggi sul dispositivo</string>
-    <string name="title_advanced_gmail_thread_hint">Ciò si applica solo ai messaggi appena ricevuti e può corrompere i gruppi esistenti</string>
+    <string name="title_advanced_sync_kept_hint">Aumenta il traffico dati e il consumo della batteria, soprattutto se sul dispositivo sono memorizzati molti messaggi</string>
+    <string name="title_advanced_gmail_thread_hint">Si applica solo ai messaggi ricevuti da ora in poi e può dividere le conversazioni già raggruppate</string>
     <string name="title_advanced_subject_threading_hint">Solo i messaggi ricevuti nelle ultime %1$d ore</string>
     <string name="title_advanced_outlook_categories_hint">È possibile recuperare le categorie di Outlook ma non possono essere aggiornate in modo automatico a causa delle limitazioni del server IMAP di Outlook</string>
     <string name="title_advanced_sync_folders_hint">La disattivazione di questa opzione ridurrà in qualche modo l\'uso dei dati e della batteria, ma disattiverà anche l\'aggiornamento dell\'elenco delle cartelle</string>
@@ -893,12 +893,12 @@
     <string name="title_advanced_folder_nav_hint">Da un elenco di messaggi si tornerà sempre all\'elenco delle cartelle dell\'account correlato</string>
     <string name="title_advanced_pull_all_hint">Tirando verso il basso l\'elenco delle cartelle o degli account</string>
     <string name="title_advanced_suggest_names_hint">Se disabilitato, solo gli indirizzi email saranno usati selezionando i contatti</string>
-    <string name="title_advanced_suggest_local_hint">In aggiunta ai contatti forniti da Android. I dati di contatto saranno memorizzati per i messaggi appena inviati o ricevuti solo quando abilitato.</string>
-    <string name="title_advanced_suggest_account_hint">Questa opzione si applica esclusivamente ai contatti locali, perché i contatti nella rubrica di Android non sono collegati ad account specifici</string>
-    <string name="title_advanced_auto_identity_hint">Questa opzione selezionerà l\'ultima identità usata quando scegli un destinatario per i nuovi messaggi</string>
+    <string name="title_advanced_suggest_local_hint">Oltre ai contatti di Android. I dati di contatto vengono salvati solo mentre l\'opzione è attiva, per i messaggi inviati o ricevuti da quel momento.</string>
+    <string name="title_advanced_suggest_account_hint">Si applica solo ai contatti locali, perché i contatti della rubrica di Android non sono collegati a un account specifico</string>
+    <string name="title_advanced_auto_identity_hint">Quando scegli un destinatario per un nuovo messaggio, viene selezionata l\'ultima identità usata</string>
     <string name="title_advanced_send_reminders_hint">Mostra un avviso quando il testo o l\'oggetto del messaggio sono vuoti o quando un allegato potrebbe mancare</string>
     <string name="title_advanced_reply_move_hint">Il server email potrebbe ancora aggiungere i messaggi alla cartella dei messaggi inviati</string>
-    <string name="title_advanced_compose_color_hint">Colori molto chiari o molto scuri renderanno i messaggi illeggibili dai destinatari</string>
+    <string name="title_advanced_compose_color_hint">Con colori molto chiari o molto scuri, i destinatari potrebbero non riuscire a leggere i messaggi</string>
     <string name="title_advanced_compose_font_hint">Per «predefinito» si intende il carattere impostato nell\'app da chi riceve il messaggio</string>
     <string name="title_advanced_template_reply_hint">HTML consentito. Segnaposti disponibili: %1$s</string>
     <string name="title_advanced_write_below_hint">Un destinatario potrebbe perdere la risposta, ad esempio quando un messaggio più lungo viene troncato</string>
@@ -923,22 +923,22 @@
     <string name="title_advanced_startup_hint">Tieni premuta una cartella qualsiasi nell\'elenco delle cartelle per aggiungerla o rimuoverla dall\'elenco delle cartelle unificate</string>
     <string name="title_advanced_date_hint">I messaggi sono raggruppati solo per data se ordinati cronologicamente</string>
     <string name="title_advanced_navbar_colorize_hint">Se funziona, dipende dalla versione e la variante di Android</string>
-    <string name="title_advanced_split_hint">Questo dividerà lo schermo in parti</string>
-    <string name="title_advanced_split_min_hint">Questa è una condizione destinata ai dispositivi pieghevoli</string>
+    <string name="title_advanced_split_hint">Lo schermo viene diviso in due parti</string>
+    <string name="title_advanced_split_min_hint">Pensata per i dispositivi pieghevoli</string>
     <string name="title_advanced_threading_hint">Raggruppa i messaggi correlati</string>
     <string name="title_advanced_indentation_hint">Soltanto per lo stile a tessera</string>
     <string name="title_advanced_highlight_hint">Il colore di accento del tema sarà usato per l\'evidenziazione</string>
     <string name="title_advanced_free">Questo servizio cloud è gratuito</string>
-    <string name="title_advanced_free_tier">Questo servizio cloud ha un uso gratuito limitato</string>
+    <string name="title_advanced_free_tier">Questo servizio cloud ha un piano gratuito</string>
     <string name="title_advanced_paid_service">Questo servizio cloud richiede il pagamento</string>
     <string name="title_advanced_privacy_risk">Potrebbe essere un rischio per la privacy</string>
     <string name="title_advanced_name_email_hint">I nomi saranno mostrati solo quando disponibili</string>
     <string name="title_advanced_preview_hint">Disponibile solo quando il testo del messaggio è stato scaricato</string>
     <string name="title_advanced_preview_lines_hint">Massimo %s caratteri in totale</string>
-    <string name="title_advanced_preview_issue">Lo scorrimento può esser lento per un bug in alcune versioni di Android quando il numero di righe è maggiore di uno</string>
+    <string name="title_advanced_preview_issue">Se scegli più di una riga, lo scorrimento può rallentare a causa di un bug in alcune versioni di Android</string>
     <string name="title_advanced_overview_mode_hint">Può comportare caratteri molto piccoli</string>
     <string name="title_advanced_monospaced_pre_hint">I messaggi di solo testo semplice saranno considerati come preformattati</string>
-    <string name="title_advanced_placeholders_hint">Questo si applica solo ai messaggi riformattati</string>
+    <string name="title_advanced_placeholders_hint">Si applica solo ai messaggi riformattati</string>
     <string name="title_advanced_inline_hint">Le immagini in linea sono immagini incluse nel messaggio</string>
     <string name="compressed">I contenuti dei file compressi (%1$s) con oltre %2$s file o con file più grandi di %3$s non saranno mostrati</string>
     <string name="title_advanced_parse_classes_hint">I messaggi saranno mostrato in modo più accurato, ma probabilmente con un ritardo</string>
@@ -996,12 +996,12 @@
     <string name="title_create_folder_name">Nome della cartella</string>
     <string name="title_create_folder_parent">Cartella superiore</string>
     <string name="title_advanced_swipe_actions">Imposta le azioni di scorrimento</string>
-    <string name="title_advanced_swipe_actions_hint">Questo imposterà l\'azione di scorrimento a sinistra/destra per tutti gli account IMAP</string>
+    <string name="title_advanced_swipe_actions_hint">Imposta l\'azione di scorrimento a sinistra e a destra per tutti gli account IMAP</string>
     <string name="title_advanced_swipe_sensitivity">Sensibilità di scorrimento a sinistra e destra</string>
     <string name="title_select">Seleziona&#8230;</string>
     <string name="title_identity_name">Il tuo nome</string>
     <string name="title_identity_email">Il tuo indirizzo email</string>
-    <string name="title_identity_tenant_hint">Questo campo dovrebbe esser vuoto in gran parte dei casi</string>
+    <string name="title_identity_tenant_hint">Nella maggior parte dei casi questo campo va lasciato vuoto</string>
     <string name="title_identity_receive_first_hint">Raramente è necessario attivare questa opzione e inoltre l\'utilizzo dei dati aumenterà!</string>
     <string name="title_identity_color_hint">I colori dell\'identità hanno la precedenza sui colori della cartella e dell\'account</string>
     <string name="title_advanced_sender">Consenti la modifica dell\'indirizzo del mittente</string>
@@ -1019,7 +1019,7 @@
     <string name="title_identity_receipt">Richiedi sempre la ricevuta di consegna e di lettura</string>
     <string name="title_identity_receipt_legacy">Usa le intestazioni di richiesta di ricevuta legacy</string>
     <string name="title_identity_use_ip_hint">In caso di «saluto non valido», «richiede indirizzo valido» o un errore simile, prova a modificare questa impostazione</string>
-    <string name="title_identity_self_hint">Inoltre impedisce di rispondersi da soli</string>
+    <string name="title_identity_self_hint">Inoltre ti impedisce di rispondere ai tuoi stessi messaggi</string>
     <string name="title_optional">Opzionale</string>
     <string name="title_recommended">Raccomandato</string>
     <string name="title_account_linked">Account collegato</string>
@@ -1040,7 +1040,7 @@
     <string name="title_account_left">Scorri a sinistra</string>
     <string name="title_account_right">Scorri a destra</string>
     <string name="title_account_move">Sposta sempre in</string>
-    <string name="title_account_gmail">Per un\'affidabile sincronizzazione di un account di Gmail, la procedura guidata di configurazione rapida di Gmail dovrebbe esser usata quando possibile</string>
+    <string name="title_account_gmail">Per sincronizzare in modo affidabile un account Gmail, usa quando possibile la procedura guidata di configurazione rapida di Gmail</string>
     <string name="title_domain">Nome del dominio</string>
     <string name="title_autoconfig">Scarica impostazioni</string>
     <string name="title_lan_required">Autorizzazioni di rete locale richieste</string>
@@ -1053,7 +1053,7 @@
     <string name="title_encryption">Cifratura</string>
     <string name="title_encryption_none">Nessuna (non sicuro)</string>
     <string name="title_allow_insecure">Consenti connessioni non sicure</string>
-    <string name="title_insecure_remark">Le connessioni non sicure dovrebbero esser consentite solo su reti affidabili e mai sulle reti pubbliche</string>
+    <string name="title_insecure_remark">Le connessioni non sicure andrebbero consentite solo su reti affidabili, mai su reti pubbliche</string>
     <string name="title_dane">Forza DANE</string>
     <string name="title_dane_remark">Solo alcuni fornitori di email supportano DANE</string>
     <string name="title_notify_remark">Puoi abilitarlo per le notifiche specifiche dell\'account</string>
@@ -1081,7 +1081,7 @@
     <string name="title_leave_on_device">Lascia messaggi sul dispositivo</string>
     <string name="title_leave_on_device_hint">Quando i messaggi vengono eliminati dal server, restano sul dispositivo</string>
     <string name="title_max_messages">Numero massimo di messaggi da scaricare (vuoto per tutti)</string>
-    <string name="title_max_messages_keep">Questo è il numero massimo di messaggi che verranno mantenuti sul dispositivo</string>
+    <string name="title_max_messages_keep">Numero massimo di messaggi da conservare sul dispositivo</string>
     <string name="title_max_messages_remark">
         Inserisci un numero positivo per scaricare i messaggi al termine (più comune)
         e un numero negativo per scaricarli all\'inizio (meno comune)
@@ -1114,7 +1114,7 @@
     <string name="title_default_composable">L\'indirizzo email predefinito è determinato dall\'identità principale dell\'account principale</string>
     <string name="title_no_composable">L\'invio di email richiede che un\'identità sia configurata e una cartella delle bozze sia selezionata nelle impostazioni dell\'account</string>
     <string name="title_no_standard">Questo provider usa un protocollo email proprietario ed è dunque impossibile usare client email di terze parti</string>
-    <string name="title_no_idle">Questo provider non supporta i messaggi push. Questo ritarderà la ricezione dei nuovi messaggi e aumenterà l\'uso della batteria.</string>
+    <string name="title_no_idle">Questo provider non supporta i messaggi push, quindi i nuovi messaggi arriveranno in ritardo e la batteria si consumerà di più.</string>
     <string name="title_no_utf8">Questo provider non supporta UTF-8</string>
     <string name="title_no_sync">Errori di sincronizzazione da %1$s</string>
     <string name="title_reply_domain">Il mittente (%1$s) e il dominio di risposta (%2$s) differiscono</string>
@@ -1143,11 +1143,11 @@
     <string name="title_hint_accounts">Tieni premuto un account per mostrare le opzioni, ad esempio per disabilitarlo o eliminarlo</string>
     <string name="title_hint_alias">Tieni premuta un\'identità per mostrare le opzioni, come la copia per creare identità alias</string>
     <string name="title_service_auth">Il server email ha detto: «%1$s»</string>
-    <string name="title_service_vpn">Potrebbe esser causato dalla VPN in uso</string>
-    <string name="title_service_token">Il gestore degli account di Android potrebbe esser bloccato da una VPN, un firewall, un adblocker, ecc., impedendogli di ottenere un token d\'accesso</string>
+    <string name="title_service_vpn">Potrebbe dipendere dalla VPN in uso</string>
+    <string name="title_service_token">Il gestore degli account di Android potrebbe essere bloccato da una VPN, un firewall, un adblocker, ecc., impedendogli di ottenere un token d\'accesso</string>
     <string name="title_service_port">Ricontrolla il numero della porta</string>
     <string name="title_service_protocol">Ricontrolla il protocollo (SSL/TLS o STARTTLS)</string>
-    <string name="title_service_error10">Questo account necessita di essere nuovamente autenticato, tramite la procedura guidata di configurazione rapida</string>
+    <string name="title_service_error10">Questo account deve essere autenticato di nuovo: puoi farlo con la procedura guidata di configurazione rapida</string>
     <string name="title_certificate_error">
         A causa delle politiche del Play Store di Googlee, non è più possibile supportare le connessioni non sicure ai server email con problemi di certificato per la versione di FairEmail distribuita sul Play Store.
         Dunque, questo problema è risolvibile soltanto dal fornitore della tua email; l\'informazione precedente sull\'errore potrebbe aiutarlo a risolverlo.
@@ -1328,7 +1328,7 @@
     <string name="title_print_margins">Aggiungi un margine</string>
     <string name="title_show_headers">Mostra le intestazioni</string>
     <string name="title_show_html">Mostra sorgente</string>
-    <string name="title_raw_save">Salva il messaggio non elaborato (.eml)</string>
+    <string name="title_raw_save">Salva email originale (.eml)</string>
     <string name="title_raw_send">Invia come allegato</string>
     <string name="title_raw_send_message">Messaggio</string>
     <string name="title_raw_send_thread">Conversazione</string>
@@ -1384,10 +1384,10 @@
     <string name="title_delete_permanently">Elimina definitivamente</string>
     <string name="title_delete_attachments">Elimina allegati</string>
     <string name="title_delete_attachments_remark">
-        Per eliminare gli allegati, un nuovo messaggio dev\'essere aggiunto e, quello precedente, dev\'essere eliminato.
-        Poiché ciò potrebbe non funzionare, il vecchio messaggio sarà spostato nel cestino.
+        Per eliminare gli allegati bisogna aggiungere un nuovo messaggio ed eliminare quello vecchio.
+        Poiché l\'operazione potrebbe non riuscire, il vecchio messaggio viene spostato nel cestino.
     </string>
-    <string name="title_snooze">Posticipa &#8230;</string>
+    <string name="title_snooze">Posticipa&#8230;</string>
     <string name="title_archive">Archivia</string>
     <string name="title_reply">Rispondi</string>
     <string name="title_reply_to_sender">Rispondi al mittente</string>
@@ -1402,7 +1402,7 @@
     <string name="title_authentication_failed">Autenticazione %1$s fallita</string>
     <string name="title_on_blocklist">Sull\'elenco di blocco spam</string>
     <string name="title_receipt_subject">Conferma di lettura: %1$s</string>
-    <string name="title_receipt_text">Questa conferma di lettura riconosce solo che il messaggio è stato visualizzato. Non esiste garanzia che il destinatario ne abbia letti i contenuti.</string>
+    <string name="title_receipt_text">Questa conferma di lettura indica solo che il messaggio è stato visualizzato: non garantisce che il destinatario ne abbia letto il contenuto.</string>
     <string name="title_no_answers">Nessun modello di risposta definito</string>
     <string name="title_no_viewer_caption">Nessuna app di visualizzazione disponibile</string>
     <string name="title_no_viewer_name">Nome del contenuto</string>
@@ -1436,7 +1436,7 @@
     <string name="title_attachment_saved">Allegato salvato</string>
     <string name="title_attachments_saved">Allegati salvati</string>
     <string name="title_attachments_incomplete">Alcuni allegati o immagini non sono stati scaricati e non possono essere aggiunti</string>
-    <string name="title_report_remark">Questo report, un\'email appositamente formattata, è stato inviato da un server di posta perché non è stato possibile consegnare un messaggio a un destinatario dato che, per esempio, la sua casella di posta è piena oppure perché l\'indirizzo non esiste più.</string>
+    <string name="title_report_remark">Questo rapporto è un\'email speciale inviata da un server di posta perché un messaggio non è stato consegnato al destinatario, per esempio perché la casella di posta è piena o l\'indirizzo email non esiste (più).</string>
     <string name="title_ask_save">Salvare le modifiche?</string>
     <string name="title_ask_delete">Eliminare definitivamente il messaggio?</string>
     <string name="title_ask_delete_accept">Ho capito che l\'eliminazione definitiva dei messaggi è irreversibile</string>
@@ -1452,7 +1452,7 @@
     <string name="title_ask_show_images_always">Mostra sempre le immagini</string>
     <string name="title_ask_show_image_hint">Le immagini riconosciute come di monitoraggio non saranno mostrate</string>
     <string name="title_ask_show_amp">Mostrare la variante AMP del messaggio?</string>
-    <string name="title_ask_show_amp_hint">I messaggi AMP sono progettati per esser dinamici e interagire con l\'Internet e possono dunque, per definizione, esser usati per monitorarti</string>
+    <string name="title_ask_show_amp_hint">I messaggi AMP sono pensati per essere dinamici e interagire con Internet, quindi per definizione possono essere usati per monitorarti</string>
     <string name="title_ask_view_file">Visualizzare il file %1$s?</string>
     <string name="title_ask_delete_local">Eliminare i messaggi locali? I messaggi rimarranno sul server remoto.</string>
     <string name="title_ask_help">Aiuta a migliorare FairEmail</string>
@@ -1580,13 +1580,13 @@
     <string name="title_summarize">Riassumi</string>
     <string name="title_translate_configure">Configura&#8230;</string>
     <string name="title_translate_key">Inserisci chiave</string>
-    <string name="title_translating">Traduzione in %1$s &#8230;</string>
+    <string name="title_translating">Traduzione in %1$s&#8230;</string>
     <string name="title_translate_formal">Usa un registro formale</string>
     <string name="title_translate_small">Usa caratteri piccoli per il testo sorgente</string>
     <string name="title_translate_replace">Sostituisci il testo originale con quello tradotto</string>
     <string name="title_translate_highlight">Evidenzia il testo tradotto</string>
     <string name="title_translate_html">Preserva la formattazione</string>
-    <string name="title_translate_html_hint">Questa opzione utilizzerà più caratteri</string>
+    <string name="title_translate_html_hint">Consuma più caratteri</string>
     <string name="title_translate_usage">Uso: %1$s su %2$s (%3$d %%)</string>
     <string name="title_translate_tap">Tocca il testo da tradurre</string>
     <string name="title_suggestions_check">Verifica in corso&#8230;</string>
@@ -1609,7 +1609,7 @@
     <string name="title_vt_summary">%1$s scanner di virus segnalano questo file come dannoso</string>
     <string name="title_vt_report">Rapporto completo</string>
     <string name="title_vt_upload">Carica</string>
-    <string name="title_vt_analyzing">VirusTotal sta analizzando il file, ciò potrebbe richiedere un po\' di tempo&#8230;</string>
+    <string name="title_vt_analyzing">VirusTotal sta analizzando il file, potrebbe volerci un po\'&#8230;</string>
     <string name="title_from_missing">Mittente mancante</string>
     <string name="title_pgp_reminder">Chiavi PGP disponibili</string>
     <string name="title_smime_reminder">Chiavi S/MIME disponibili</string>
@@ -1630,7 +1630,7 @@
     <string name="title_download_attachments">Scarica gli allegati</string>
     <string name="title_attachments_download">Allegati scaricati: %1$s</string>
     <string name="title_attachments_no_download">Questo messaggio non sarà più mostrato e gli allegati non saranno più scaricati automaticamente</string>
-    <string name="title_dialog_hint">Questa finestra è riabilitabile tramite il menu a tre puntini nella barra d\'azione superiore</string>
+    <string name="title_dialog_hint">Puoi riattivare questa finestra dal menu a tre puntini nella barra in alto</string>
     <string name="title_draft_deleted">Bozza scartata</string>
     <string name="title_draft_saved">Bozza salvata</string>
     <string name="title_ask_send_via">Inviare il messaggio a %1$s tramite %2$s?</string>
@@ -1672,7 +1672,7 @@
     <string name="title_signature_public_key">Chiave pubblica</string>
     <string name="title_signature_subject">Oggetto</string>
     <string name="title_signature_validity">Validità</string>
-    <string name="title_signature_outdated">Questa chiave pubblica non è correntemente valida</string>
+    <string name="title_signature_outdated">Questa chiave pubblica al momento non è valida</string>
     <string name="title_signature_store">Memorizza</string>
     <string name="title_search">Cerca</string>
     <string name="title_search_for_hint">Inserisci testo</string>
@@ -1841,7 +1841,7 @@
     <string name="title_rule_header">L\'intestazione contiene</string>
     <string name="title_rule_body">Il testo contiene</string>
     <string name="title_rule_skip_quotes">Salta testo citato</string>
-    <string name="title_rule_body_remark">Usare questa condizione scaricherà sempre il testo del messaggio, il che potrebbe rallentare la sincronizzazione dell\'elenco dei messaggi</string>
+    <string name="title_rule_body_remark">Con questa condizione il testo del messaggio viene sempre scaricato, e la sincronizzazione dell\'elenco dei messaggi può rallentare</string>
     <string name="title_rule_time_abs">Tempo assoluto (di ricezione) tra</string>
     <string name="title_rule_time_after">Ricevuto dopo</string>
     <string name="title_rule_time_before">Ricevuto prima</string>
@@ -1875,7 +1875,7 @@
     <string name="title_rule_identity_missing">Identità mancante</string>
     <string name="title_rule_answer_missing">Modello mancante</string>
     <string name="title_rule_keyword_missing">Parola chiave mancante</string>
-    <string name="title_rule_automation_hint">Questo invierà l\'intento «%1$s» con «%2$s» extra</string>
+    <string name="title_rule_automation_hint">Invia l\'intent «%1$s» con gli extra «%2$s»</string>
     <string name="title_rule_notes_missing">Note locali mancanti</string>
     <string name="title_rule_url_missing">URL mancante o non valido</string>
     <string name="title_rule_delete_hint">L\'eliminazione permanente è irreversibile, quindi assicurati che le condizioni della regola siano corrette!</string>
@@ -1900,7 +1900,7 @@
     <string name="title_rule_select_sound_audio">File audio</string>
     <string name="title_rule_loop_sound">Suono ripetuto</string>
     <string name="title_rule_use_as_alarm">Usa come sveglia</string>
-    <string name="title_rule_alarm_hint">Questo ignorerà le regole «Non disturbare»</string>
+    <string name="title_rule_alarm_hint">Ignora le regole «Non disturbare»</string>
     <string name="title_rule_alarm_duration">Durata massima della sveglia (secondi)</string>
     <string name="title_rule_alarm_title">Sveglia</string>
     <string name="title_rule_alarm_stop">Interrompi</string>
@@ -2040,7 +2040,7 @@
     <string name="title_hint_data_saver">Se il risparmio dei dati è abilitato, l\'app non potrà sincronizzarsi in background e potrebbero verificarsi degli errori di connessione.</string>
     <string name="title_hint_vpn">I server di posta elettronica a volte bloccano le connessioni attraverso una VPN. Se ciò accade, solo il provider di posta elettronica può risolvere il problema.</string>
     <string name="title_hint_dismiss">Puoi chiudere questa finestra per rimuovere l\'avviso.</string>
-    <string name="title_hint_support">In caso di domande o problemi, usare il menu di supporto per ricevere aiuto</string>
+    <string name="title_hint_support">Se hai una domanda o un problema, usa il menu di supporto per ricevere aiuto</string>
     <string name="title_hint_message_actions">Scorri a sinistra per eliminare. Scorri a destra per archiviare (se disponibile). Puoi configurare le azioni di scorrimento nelle impostazioni dell\'account</string>
     <string name="title_hint_outbox">Puoi scorrere a sinistra o a destra per annullare l\'invio</string>
     <string name="title_hint_message_selection">Tieni premuto un messaggio per iniziare a selezionare più messaggi. Tieni premuto e scorri in su o in giù per selezionarne altri</string>
@@ -2054,8 +2054,8 @@
     <string name="title_hint_sync_note">Per impostazione predefinita, non tutti i messaggi saranno scaricati per risparmiare spazio d\'archiviazione, batteria e dati. Puoi modificarlo tenendo premuta una cartella nell\'elenco delle cartelle e selezionando «Recupera altri messaggi».</string>
     <string name="title_hint_battery">Poiché FairEmail per impostazione predefinita riceve sempre i messaggi, Android la segnalerà sempre come attiva. Dunque potrebbe sembrare che FairEmail stia sempre consumando energia della batteria sebbene nei fatti non sia così.</string>
     <string name="title_hint_reformat">Per impostazione predefinita, FairEmail riformatta i messaggi per motivi di privacy e sicurezza. Per vedere il messaggio originale, toccare l\'icona «schermo intero» sul testo del messaggio.</string>
-    <string name="title_hint_design">Il design è intenzionalmente non distraente, ma mantenuto altamente funzionale. Ci sono molte opzioni per personalizzare l\'aspetto, ma sei pregato di comprendere che sia impossibile per rendere tutti completamente felici allo stesso tempo.</string>
-    <string name="title_hint_junk">Il filtraggio antispam dovrebbe esser fatto dal server email e non può esser fatto affidabilmente su un dispositivo alimentato da batteria con capacità limitate.</string>
+    <string name="title_hint_design">Il design è volutamente sobrio, per non distrarre, ma resta molto funzionale. Ci sono molte opzioni per personalizzare l\'aspetto, ma tieni presente che è impossibile soddisfare tutti i gusti nello stesso momento.</string>
+    <string name="title_hint_junk">Il filtro antispam spetta al server email: su un dispositivo a batteria e con risorse limitate non può funzionare in modo affidabile.</string>
     <string name="title_hint_junk_learn">Quando sposti i messaggi verso la cartella dello spam e viceversa, il server email \"apprende\" come riconoscerlo meglio</string>
     <string name="title_hint_contact_actions">Tieni premuto per vedere le opzioni</string>
     <string name="title_hint_eml">
@@ -2113,9 +2113,9 @@
     <string name="title_no_ask_again">Non chiederlo di nuovo</string>
     <string name="title_no_ask_for_again">Non chiederlo di nuovo per %1$s</string>
     <string name="title_no_show_again">Non mostrarlo più</string>
-    <string name="title_undo_privacy">Questo può essere annullato nella scheda delle impostazioni della privacy</string>
+    <string name="title_undo_privacy">Puoi annullarlo nella scheda «Privacy» delle impostazioni</string>
     <string name="title_no_body">Nessun testo del messaggio trovato</string>
-    <string name="title_large_body">Questo messaggio è molto grande e ciò potrebbe causare problemi!</string>
+    <string name="title_large_body">Il messaggio è molto grande e potrebbe causare problemi!</string>
     <string name="title_no_charset">Codifica non supportata: %1$s</string>
     <string name="title_via">Tramite: %1$s</string>
     <string name="title_1hour">1 ora</string>
@@ -2156,10 +2156,10 @@
         Per mantenere e supportare FairEmail a lungo termine, alcune funzionalità di convenienza e avanzate non sono gratuite.
         FairEmail mostra un piccolo messaggio per ricordartene, che sarà rimosso se acquisti le funzionalità pro.
     </string>
-    <string name="title_pro_whichever">Qualsiasi caratteristica sia scelta come funzionalità pro, c\'è sempre qualcuno che si lamenta del fatto che dovrebbe esser gratuita. Per favore, non essere quella persona.</string>
-    <string name="title_pro_google">FairEmail avvia l\'acquisto tramite il Play Store, ma è Google a gestire l\'intero processo di acquisto. Quindi, in caso di problemi, per favore non prendertela con l\'app!</string>
+    <string name="title_pro_whichever">Qualsiasi caratteristica sia scelta come funzionalità pro, c\'è sempre qualcuno che si lamenta del fatto che dovrebbe esser gratuita. Non essere quella persona.</string>
+    <string name="title_pro_google">FairEmail avvia l\'acquisto tramite il Play Store, ma è Google a gestire l\'intero processo di acquisto. Quindi, in caso di problemi, non prendertela con l\'app!</string>
     <string name="title_pro_hide">Nascondi il piccolo messaggio per %1$d settimane</string>
-    <string name="title_pro_hint">Acquistare le funzionalità pro ti consentirà di usare tutte le funzionalità pro correnti e future, aiuterà a mantenere e supportare quest\'app.</string>
+    <string name="title_pro_hint">Acquistando le funzionalità pro potrai usare tutte quelle attuali e future, e aiuterai a mantenere e supportare l\'app.</string>
     <string name="title_pro_price">Perché le funzionalità pro sono così costose?</string>
     <string name="title_pro_family">Posso usare la Libreria di Famiglia di Google Play?</string>
     <string name="title_pro_restore">Come posso ripristinare un acquisto (su un altro dispositivo)?</string>
@@ -2167,7 +2167,7 @@
     <string name="title_pro_activated">Tutte le funzionalità pro sono attive</string>
     <string name="title_pro_valid">Tutte le funzionalità pro attivate</string>
     <string name="title_pro_invalid">Risposta non valida</string>
-    <string name="title_pro_support">FairEmail ha bisogno del tuo aiuto. Tocca per acquistare le funzionalità pro per mantenere in corso il progetto o disattivare questo messaggio.</string>
+    <string name="title_pro_support">FairEmail ha bisogno del tuo aiuto. Tocca per acquistare le funzionalità pro e sostenere il progetto oppure per disattivare questo messaggio.</string>
     <string name="title_boundary_error">Errore scaricando i messaggi dal server email</string>
     <string name="title_boundary_retry">Riprova</string>
     <string name="title_unexpected_error">Errore imprevisto</string>
@@ -2180,14 +2180,14 @@
     <string name="title_rules_delete_all_confirm">Eliminare tutte le regole?</string>
     <string name="title_debug_info">Informazioni di debug</string>
     <string name="title_debug_info_remark">Descrivi il problema e indica quando si è verificato:</string>
-    <string name="title_crash_info_remark">Sei pregato di descrivere cosa stavi facendo quando l\'app si arrestata in modo anomalo:</string>
+    <string name="title_crash_info_remark">Descrivi cosa stavi facendo quando l\'app si è arrestata in modo anomalo:</string>
     <string name="title_debug_info_issue">Descrizione del problema (obbligatoria)</string>
     <string name="title_debug_info_issue_remark">Sono importanti i dettagli, come l\'ora approssimativa del problema, il messaggio d\'errore esatto e così via</string>
     <string name="title_debug_info_contact">Siamo stati contattati di recente su questo problema</string>
     <string name="title_debug_info_send">Invia immediatamente</string>
     <string name="title_debug_info_send_remark">Di norma, le informazioni di debug vengono prima salvate come bozza, così puoi controllare cosa verrà inviato</string>
     <string name="title_debug_info_question">Se hai soltanto una domanda, usa il pulsante delle informazioni</string>
-    <string name="title_unexpected_info_remark">Sei pregato di descrivere cosa stavi facendo quando hai ottenuto l\'errore:</string>
+    <string name="title_unexpected_info_remark">Descrivi cosa stavi facendo quando si è verificato l\'errore:</string>
     <string name="title_widget_title_count">Nuovi messaggi</string>
     <string name="title_widget_title_list">Elenco messaggi</string>
     <string name="title_widget_title_sync">Sincr. on/off</string>

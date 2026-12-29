@@ -526,6 +526,8 @@
     <string name="title_advanced_open_safe">Адкрываць толькі бяспечныя злучэнні</string>
     <string name="title_advanced_http_redirect">Дазволіць пераадрасаванне злучэння</string>
     <string name="title_advanced_bouncy_castle">Выкарыстанне правайдэра бяспечных сокетаў Bouncy Castle (JSSE)</string>
+    <string name="title_advanced_bouncy_castle_remark">Уключэнне гэтага можа прывесці да праблем з падключэннем</string>
+    <string name="title_advanced_pq_only">Толькі шыфраванне Post-Quantum</string>
     <string name="title_advanced_local_network">Доступу да лакальнай сеткі</string>
     <string name="title_advanced_manage_connectivity">Кіраванне злучэннем</string>
     <string name="title_advanced_caption_general">Асноўнае</string>
@@ -603,6 +605,7 @@
     <string name="title_advanced_distinguish_contacts">Падкрэсліваць адпраўніка, калі ён вядомы як лакальны кантакт з поля \'каму\'</string>
     <string name="title_advanced_show_recipients">Паказваць атрымальнікаў у загалоўку паведамлення</string>
     <string name="title_advanced_reverse_addresses">Паказваць атрымальніка для адпраўленых паведамленняў</string>
+    <string name="title_advanced_reverse_always">Ва ўсіх папках</string>
     <string name="title_advanced_font_size_sender">Памер тэксту імя адпраўніка</string>
     <string name="title_advanced_sender_ellipsize">Пры неабходнасці скарачаць імя адпраўніка</string>
     <string name="title_advanced_subject_top">Паказваць тэму над полем \'адпраўнік\'</string>
@@ -877,6 +880,7 @@
     <string name="title_advanced_cleanup_attachments">Выдаліць укладанні ў старых паведамленнях</string>
     <string name="title_advanced_cleanup">Ачыстка</string>
     <string name="title_advanced_google_backup">Выкарыстоўваць рэзервовае капіраванне даных Android</string>
+    <string name="title_advanced_google_backup_remark">Рэзервовае капіраванне выконваецца толькі ў тым выпадку, калі прылада абаронена экранам блакіроўкі</string>
     <string name="title_advanced_app">Налады праграмы</string>
     <string name="title_advanced_more">Дадатковыя параметры</string>
     <string name="title_advanced_main_log">Асноўная журналізацыя</string>
@@ -1007,6 +1011,8 @@ Android можа запытаць дазвол на доступ да выбра
     <string name="title_advanced_edit_name">Перайменаваць</string>
     <string name="title_advanced_create_alias">Стварыць псеўданім</string>
     <string name="title_advanced_create_alias_remark">У большасці выпадкаў адрас псеўданіма мае быць папярэдне правераны на сайце паштовага правайдара</string>
+    <string name="title_advanced_import_aliases">Імпартаваць псеўданімы</string>
+    <string name="title_advanced_import_aliases_new">Новыя псеўданімы: %1$s</string>
     <string name="title_create_folder">Стварыць папку</string>
     <string name="title_create_folder_name">Назва папкі</string>
     <string name="title_create_folder_parent">Бацькоўская папка</string>
@@ -1125,6 +1131,7 @@ Android можа запытаць дазвол на доступ да выбра
     <string name="title_no_inbox">Папка для ўваходных паведамленняў не знойдзена</string>
     <string name="title_no_drafts">Няма папкі з чарнавікамі</string>
     <string name="title_no_junk_folder">Для гэтага ўліковага запісу не выбрана папка са спамам</string>
+    <string name="title_no_message">Паведамленне не знойдзена</string>
     <string name="title_default_composable">Адрас электроннай пошты па змаўчанні вызначаецца асноўным ідэнтыфікатарам асноўнага ўліковага запісу</string>
     <string name="title_no_composable">Для адпраўкі электроннай пошты патрабуецца наладжванне ідэнтыфікатара і вызначэнне папкі для чарнавікоў у наладах уліковага запісу</string>
     <string name="title_no_standard">Гэты правайдар выкарыстоўвае запатэнтаваны пратакол электроннай пошты, таму выкарыстанне старонніх паштовых кліентаў не ўяўляецца магчымым</string>

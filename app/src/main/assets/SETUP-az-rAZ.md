@@ -26,7 +26,7 @@ Eynilə, bir kimlik əlavə etmək üçün *Manual qurulum və daha çox seçən
 
 Hesab manual şəkildə konfiqurasiya edilibsə, böyük ehtimalla kimliyi də manual konfiqurasiya etməli olacaqsınız. Domen adını daxil edin, məsələn *gmail.com* və *Ayarları al* düyməsinə toxunun. Əgər provayderiniz [avtomatik kəşf et](https://tools.ietf.org/html/rfc6186)məni dəstəkləyirsə, FairEmail, host adını və port nömrəsini dolduracaq. Həmçinin doğru SMTP host adı, port nömrəsi və şifrləmə protokolu (SSL/TLS və ya STARTTLS) üçün provayderinizin qurulum təlimatlarını nəzərdən keçirin.
 
-Ləqəb istifadəsi haqqında [TSS](https://github.com/M66B/FairEmail/blob/master/FAQ.md#FAQ9)-a baxın.
+Təxəllüs istifadəsi barədə [TVS](https://github.com/M66B/FairEmail/blob/master/FAQ.md#FAQ9)-a baxın.
 
 ## Verilən izinlər - kontakt bilgilərinə erişmək üçün
 

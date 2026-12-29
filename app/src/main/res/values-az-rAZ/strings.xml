@@ -198,7 +198,7 @@
     <string name="title_setup_gmail_permissions">Google, sizdən bütün e-poçtlarınızı oxumaq (sizə mesajları göstərmək üçün), tərtib etmək (qaralama mesajlarını saxlamaq üçün), göndərmək və daimi silmək üçün izin istəyəcək. FairEmail, açıq razılığınız olmadan mesajlarınızı heç vaxt silməyəcək. Mesajlarınıza sizdən başqa heç kəs erişə bilməz.</string>
     <string name="title_setup_gmail_login">Chrome bir hesabda giriş edibsə, yeni hesab yalnız Android üzərindən əlavə edilə bilər. Chrome sinxr. ayarları vasitəsilə Chrome-dan çıxış edilərək bunun qarşısı alına bilər.</string>
     <string name="title_setup_gmail_max">\"Maksimum sayda hesaba daxil olmusunuz\" xəta mesajını aldıqda, brauzerin bütün Google hesablarından çıxış etməlisiniz.</string>
-    <string name="title_setup_outlook_hint">Ləqəb ünvanı halında, Office 365 sehrbazı istifadə edilməlidir.</string>
+    <string name="title_setup_outlook_hint">Təxəllüs ünvanı halında, Office 365 sehrbazı istifadə edilməlidir.</string>
     <string name="title_setup_outlook_passkey_hint">Microsoft sizdən Keçid açarı qurmağınızı istəyə bilər. Mobil cihazda bu proses bir qədər mürəkkəb ola bilər, ona görə bu addımı ötürməyi və ya ləğv etməyi seçə bilərsiniz.</string>
     <string name="title_setup_outlook_modern">Microsoft-un təhlükəsizlik siyasətlərindəki dəyişikliklərə görə 16 sentyabr 2024-cü ildən etibarən yalnız Outlook/Hotmail/Live sehrbazları işləyəcək.</string>
     <string name="title_setup_gmail_on_device">Niyə bir cihaz hesabı seçməliyəm?</string>
@@ -500,6 +500,8 @@
     <string name="title_advanced_open_safe">Yalnız güvənli bağlantıları aç</string>
     <string name="title_advanced_http_redirect">Bağlantının təkrar yönləndirilməsinə icazə ver</string>
     <string name="title_advanced_bouncy_castle">\"Bouncy Castle\"ın güvənlik socket provayderini istifadə et (JSSE)</string>
+    <string name="title_advanced_bouncy_castle_remark">Bunun fəallaşdırmaq, bağlantı problemlərinə yol aça bilər</string>
+    <string name="title_advanced_pq_only">Yalnız Post-Kvant Şifrləmə</string>
     <string name="title_advanced_local_network">Lokal şəbəkə izinləri</string>
     <string name="title_advanced_manage_connectivity">Bağlantını idarə et</string>
     <string name="title_advanced_caption_general">Ümumi</string>
@@ -853,6 +855,7 @@
     <string name="title_advanced_cleanup_attachments">Köhnə mesajların qoşmalarını sil</string>
     <string name="title_advanced_cleanup">Təmizlə</string>
     <string name="title_advanced_google_backup">Android-in veri nüsxələməsini istifadə et</string>
+    <string name="title_advanced_google_backup_remark">Nüsxələmələr, yalnız cihaz kilid ekranı ilə qorunursa icra edilir</string>
     <string name="title_advanced_app">Tətbiq ayarları</string>
     <string name="title_advanced_more">Daha çox seçənək</string>
     <string name="title_advanced_main_log">Əsas jurnal qeydi</string>
@@ -980,8 +983,10 @@
     <string name="title_advanced_cleanup_hint">Bu, bütün müvəqqəti faylları siləcək</string>
     <string name="title_advanced_never_favorite">Heç vaxt sevimlilər deyil</string>
     <string name="title_advanced_edit_name">Ada düzəliş et</string>
-    <string name="title_advanced_create_alias">Ləqəb yarat</string>
-    <string name="title_advanced_create_alias_remark">Bəzi hallarda, ləqəb ünvanı, poçt provayderinin veb saytı vasitəsilə doğrulanmalıdır</string>
+    <string name="title_advanced_create_alias">Təxəllüs yarat</string>
+    <string name="title_advanced_create_alias_remark">Bəzi hallarda, təxəllüs ünvanı, poçt provayderinin veb saytı vasitəsilə doğrulanmalıdır</string>
+    <string name="title_advanced_import_aliases">Daxilə köçürmə təxəllüsləri</string>
+    <string name="title_advanced_import_aliases_new">Yeni təxəllüslər: %1$s</string>
     <string name="title_create_folder">Qovluq yarat</string>
     <string name="title_create_folder_name">Qovluq adı</string>
     <string name="title_create_folder_parent">Ana qovluq</string>
@@ -1034,7 +1039,7 @@
     <string name="title_domain">Domen adı</string>
     <string name="title_autoconfig">Ayarları al</string>
     <string name="title_lan_required">Lokal şəbəkə izinləri tələb olunur</string>
-    <string name="title_aliases">Ləqəblər</string>
+    <string name="title_aliases">Təxəllüslər</string>
     <string name="title_provider">Provayder</string>
     <string name="title_custom">Xüsusi</string>
     <string name="title_dnssec">Məcbur et: DNSSEC</string>
@@ -1131,7 +1136,7 @@
     <string name="title_oauth_support">OAuth dəstəklənmir</string>
     <string name="title_review">Nəzər yetir</string>
     <string name="title_hint_accounts">Bir hesabı sıradan çıxartmaq və ya silmək kimi seçənəkləri görüntüləmək üçün hesabın üzərinə uzun basın</string>
-    <string name="title_hint_alias">Ləqəb kimliklərini yaratmaq üçün kopyalamaq kimi seçənəkləri görüntüləmək üçün bir kimliyə uzun basın</string>
+    <string name="title_hint_alias">Təxəllüs kimliklərini yaratmaq üçün kopyalamaq kimi seçənəkləri görüntüləmək üçün bir kimliyə uzun basın</string>
     <string name="title_service_auth">E-poçt serverinin cavabı: \'%1$s\'</string>
     <string name="title_service_vpn">Bu, istifadə edilən VPN-ə görə ola bilər</string>
     <string name="title_service_token">Android hesab meneceri, bir VPN, güvənlik divarı, reklam əngəlləyici və s. tərəfindən əngəllənə bilər və erişim tokeni almasını əngəlləyə bilər</string>
