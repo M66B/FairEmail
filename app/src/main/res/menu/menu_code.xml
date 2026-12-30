@@ -27,6 +27,12 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/menu_wrap"
+        android:checkable="true"
+        android:title="@string/title_code_wrap_lines"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/menu_links"
         android:checkable="true"
         android:title="@string/title_code_enable_links"

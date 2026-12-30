@@ -75,6 +75,7 @@ public class ActivityCode extends ActivityBase {
     private boolean force_light = false;
     private boolean sanitize = false;
     private boolean lines = false;
+    private boolean wrap = true;
     private boolean links = false;
     private boolean pretty = true;
     private String searching = null;
@@ -89,6 +90,7 @@ public class ActivityCode extends ActivityBase {
             force_light = savedInstanceState.getBoolean("fair:force_light");
             sanitize = savedInstanceState.getBoolean("fair:sanitize");
             lines = savedInstanceState.getBoolean("fair:lines");
+            wrap = savedInstanceState.getBoolean("fair:wrap");
             links = savedInstanceState.getBoolean("fair:links");
             pretty = savedInstanceState.getBoolean("fair:pretty");
             searching = savedInstanceState.getString("fair:searching");
@@ -169,6 +171,7 @@ public class ActivityCode extends ActivityBase {
         outState.putBoolean("fair:force_light", force_light);
         outState.putBoolean("fair:sanitize", sanitize);
         outState.putBoolean("fair:lines", lines);
+        outState.putBoolean("fair:wrap", wrap);
         outState.putBoolean("fair:links", links);
         outState.putBoolean("fair:pretty", pretty);
         outState.putString("fair:searching", searching);
@@ -238,6 +241,7 @@ public class ActivityCode extends ActivityBase {
                         : R.string.title_legend_show_reformatted));
 
         menu.findItem(R.id.menu_lines).setChecked(lines);
+        menu.findItem(R.id.menu_wrap).setChecked(wrap);
         menu.findItem(R.id.menu_links).setChecked(links);
         menu.findItem(R.id.menu_pretty).setChecked(pretty);
 
@@ -263,6 +267,11 @@ public class ActivityCode extends ActivityBase {
         } else if (itemId == R.id.menu_lines) {
             lines = !lines;
             item.setChecked(lines);
+            load();
+            return true;
+        } else if (itemId == R.id.menu_wrap) {
+            wrap = !wrap;
+            item.setChecked(wrap);
             load();
             return true;
         } else if (itemId == R.id.menu_links) {
@@ -314,7 +323,7 @@ public class ActivityCode extends ActivityBase {
         long id = intent.getLongExtra("id", -1L);
         CharSequence selected = intent.getCharSequenceExtra("selected");
         Log.i("Show code message=" + id + " selected=" + (selected != null) +
-                " lines=" + lines + " links=" + links + " sanitize=" + sanitize);
+                " lines=" + lines + " wrap=" + wrap + " links=" + links + " sanitize=" + sanitize);
 
         Bundle args = new Bundle();
         args.putLong("id", id);
@@ -398,12 +407,22 @@ public class ActivityCode extends ActivityBase {
                         "<html>" +
                         "<head>" +
                         "  <meta charset=\"utf-8\" />" +
-                        "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=0.5\" />" +
+                        "  <meta name=\"viewport\" content=\"width=device-width, initial-scale="
+                        + (wrap ? "1.0" : "0.5") + "\" />" +
                         "  <link href=\"file:///android_asset/prism.css\" rel=\"stylesheet\" />" +
                         (links ? "  <link href=\"file:///android_asset/prism-autolinker.min.css\" rel=\"stylesheet\" />" : "") +
                         "  <style>" +
                         "    body { margin: 0 !important; font-size: smaller !important; }" +
                         "    pre { margin-top: 0 !important; margin-bottom: 0 !important }" +
+                        (wrap ? "    pre[class*=language-] {" +
+                                "      box-sizing: border-box;" +
+                                "      width: 100%; max-width: 100%;" +
+                                "    }" +
+                                "    pre[class*=language-], code[class*=language-] {" +
+                                "      white-space: pre-wrap !important;" +
+                                "      overflow-wrap: break-word;" +
+                                "      overflow-wrap: anywhere;" +
+                                "    }" : "") +
                         "  </style>" +
                         "</head>" +
                         "<body>" +
@@ -413,6 +432,8 @@ public class ActivityCode extends ActivityBase {
                         "</body>" +
                         "</html>";
 
+                wvCode.getSettings().setUseWideViewPort(wrap);
+                wvCode.getSettings().setLoadWithOverviewMode(false);
                 wvCode.loadDataWithBaseURL("file:///android_asset/", html, "text/html", StandardCharsets.UTF_8.name(), null);
                 grpReady.setVisibility(View.VISIBLE);
             }

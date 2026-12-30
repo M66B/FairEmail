@@ -2254,6 +2254,7 @@
     <string name="title_rule_alarm_stop">Stop</string>
 
     <string name="title_code_line_numbers">Show line numbers</string>
+    <string name="title_code_wrap_lines">Wrap lines</string>
     <string name="title_code_enable_links">Enable links</string>
     <string name="title_code_pretty">Pretty print</string>
 
