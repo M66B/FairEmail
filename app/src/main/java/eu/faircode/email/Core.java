@@ -3555,7 +3555,10 @@ class Core {
 
                             Log.i(account.name + " POP having index=" + i + " " +
                                     msgid + "=" + msgIdTuple.containsKey(msgid) + "/" +
-                                    uidl + "=" + uidlTuple.containsKey(uidl));
+                                    uidl + "=" + uidlTuple.containsKey(uidl) +
+                                    " hide=" + tuple.ui_hide +
+                                    " busy=" + tuple.ui_busy +
+                                    " flagged=" + tuple.ui_flagged);
 
                             // Restore orphan POP3 moves
                             if (tuple.ui_hide &&
